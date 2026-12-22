@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0e2745">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
+<title>לידים, מסע להצלחה</title>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0e2745;--navy2:#1a3657;--ink:#151f32;--teal:#007370;--teal-d:#00605d;--teal-l:#e8f3f2;--bright:#22b5ae;--gold:#c9a15b;--bg:#f3f5f8;--muted:#515c6c;--line:#dce2e9;--soft:#edf1f5;--red:#a33a22}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.45 Heebo,Arial,sans-serif}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid var(--bright);outline-offset:2px}
+h1,h2,h3{margin:0;color:var(--navy);font-weight:800;line-height:1.2}
+a{color:var(--teal)}
+[hidden]{display:none!important}
+.ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
+.mut{color:var(--muted)}
+.err{color:var(--red);font-weight:600;min-height:0}
+.err:empty{display:none}
+
+/* כניסה */
+.login{min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--navy);padding:20px}
+.login form{background:#fff;border-radius:16px;padding:28px;width:100%;max-width:380px;display:flex;flex-direction:column;gap:14px}
+.login img{height:74px;width:auto;align-self:center;background:var(--navy);border-radius:12px;padding:10px 18px}
+.in{width:100%;border:1.5px solid var(--line);border-radius:10px;background:#fff;padding:0 14px;height:48px;font-size:16px;font-weight:400;color:var(--ink)}
+textarea.in{height:auto;padding:12px 14px;resize:vertical;min-height:84px}
+.lab{display:flex;flex-direction:column;gap:6px;font-weight:600;color:var(--navy)}
+.chk{display:flex;gap:10px;align-items:center;min-height:32px}
+.chk input{width:20px;height:20px;accent-color:var(--teal)}
+
+.btn{border-radius:10px;min-height:48px;padding:0 18px;font-size:16px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;text-align:center}
+.b1{background:var(--teal);color:#fff}.b2{background:#fff;color:var(--teal);box-shadow:inset 0 0 0 1.5px var(--teal)}.b3{background:var(--navy);color:#fff}.b4{background:var(--teal-l);color:var(--teal-d)}
+.wide{width:100%}
+
+/* ראש */
+.top{background:var(--navy);color:#fff;display:flex;align-items:center;gap:12px 28px;padding:10px 28px}
+.top .logo{height:52px;width:auto;display:block}
+.nav{display:flex;gap:4px}
+.nav button{border-radius:8px;color:#cdd8e4;font-weight:500;padding:10px 18px}
+.nav button[aria-current=page]{background:#1d3f66;color:#fff;font-weight:700}
+.search{flex:1 1 220px;max-width:420px;margin-inline-start:auto;display:flex;align-items:center;gap:10px;background:var(--navy2);border-radius:8px;padding:0 14px}
+.search input{flex:1;min-width:0;height:42px;border:0;background:transparent;color:#fff;outline:0}
+.search:focus-within{box-shadow:0 0 0 2px var(--bright)}
+.search input::placeholder{color:#a9b9ca}
+.me{display:flex;align-items:center;gap:10px;font-weight:600;position:relative;color:#fff}
+.me>button{display:flex;align-items:center;gap:10px;min-height:44px}
+.av{width:38px;height:38px;border-radius:50%;background:var(--gold);color:var(--navy);font-weight:800;display:flex;align-items:center;justify-content:center}
+.menu{position:absolute;top:50px;inset-inline-end:0;background:#fff;border-radius:12px;box-shadow:0 8px 28px rgba(14,39,69,.25);min-width:170px;padding:6px;z-index:30}
+.menu button{display:block;width:100%;text-align:right;color:var(--ink);padding:11px 14px;border-radius:8px}.menu button:hover{background:var(--bg)}
+
+.main{display:flex;align-items:flex-start;gap:24px;padding:24px 28px 36px;max-width:1680px;margin:0 auto}
+.col{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:28px}
+.sec{display:flex;flex-direction:column;gap:12px}
+.hd{display:flex;align-items:baseline;gap:4px 12px;flex-wrap:wrap}
+.hd h1{font-size:26px}.hd h2{font-size:20px}
+
+/* לטיפול */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.uc{background:#fff;border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px;box-shadow:0 1px 2px rgba(14,39,69,.08)}
+.uc .r{display:flex;justify-content:space-between;gap:8px;font-size:14px;font-weight:700}
+.uc .n{font-size:19px;font-weight:700;color:var(--navy);overflow-wrap:anywhere}
+.uc .btn{min-height:42px;font-size:15px;margin-top:auto}
+.empty{background:#fff;border-radius:12px;padding:26px;text-align:center;color:var(--muted)}
+.k1{color:var(--red)}.k2{color:#7a5614}.k3{color:var(--teal-d)}
+
+.pills{display:flex;flex-wrap:wrap;gap:6px}
+.pill{border-radius:20px;background:#fff;box-shadow:inset 0 0 0 1px #cfd7e0;color:#3c4757;font-size:14px;font-weight:600;padding:7px 14px}
+.pill[aria-pressed=true]{background:var(--navy);color:#fff;box-shadow:none}
+.sel{border:1px solid #cfd7e0;border-radius:20px;background:#fff;font-size:14px;font-weight:600;color:#3c4757;height:35px;padding:0 12px;max-width:190px}
+
+.tw{overflow-x:auto;border-radius:12px;background:#fff;box-shadow:0 1px 2px rgba(14,39,69,.08)}
+table{width:100%;border-collapse:collapse}
+th{padding:12px 10px;font-size:13px;font-weight:600;color:var(--muted);border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}
+td{padding:10px;border-bottom:1px solid var(--soft);text-align:center}
+tr:last-child td{border-bottom:0}
+th:first-child,td:first-child{text-align:right;padding-inline-start:18px}
+.leads tbody tr{cursor:pointer}.leads tbody tr:hover td{background:#f6fafa}.leads tr.on td,.leads tr.on:hover td{background:var(--teal-l)}
+.nm{color:var(--navy);font-size:16px;font-weight:700;text-align:right;overflow-wrap:anywhere}
+.ph{color:var(--muted);font-size:13px;display:block}
+.st{display:inline-block;border-radius:6px;padding:4px 10px;font-size:13px;font-weight:700;white-space:nowrap}
+.late{color:var(--red);font-weight:600}
+td.long{text-align:right;white-space:pre-line;overflow-wrap:anywhere;min-width:220px}
+
+/* כרטיס */
+.card{flex:0 0 440px;background:#fff;border-radius:14px;padding:24px;display:flex;flex-direction:column;gap:22px;box-shadow:0 8px 28px rgba(14,39,69,.10);position:sticky;top:16px;max-height:calc(100vh - 32px);overflow-y:auto}
+.ch{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.ch h2{font-size:26px;overflow-wrap:anywhere}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.two>:only-child{grid-column:1/-1}
+.stg{display:grid;grid-template-columns:repeat(5,1fr);text-align:center;font-size:13px;color:var(--muted);margin-top:4px}
+.stg .on{color:var(--navy);font-weight:700}
+.flag{transform-box:fill-box;transform-origin:100% 50%;animation:wave 1.8s ease-in-out infinite alternate}
+@keyframes wave{from{transform:skewY(-5deg)}to{transform:skewY(6deg) scaleX(.94)}}
+@media (prefers-reduced-motion:reduce){.flag{animation:none}}
+.now{border-inline-start:4px solid var(--gold);background:#fbf7ee;border-radius:8px;padding:10px 14px;font-weight:600}
+.box{background:var(--bg);border-radius:10px;padding:16px 18px;display:flex;flex-direction:column;gap:8px}
+.box h3,.t{font-size:15px;font-weight:700;color:var(--navy)}
+.qa{display:flex;gap:10px}.qa span:first-child{flex:0 0 124px;color:var(--muted);font-size:14px}.qa span:last-child{font-weight:600;overflow-wrap:anywhere;min-width:0}
+.link{color:var(--teal);font-weight:700;text-align:right;min-height:32px;align-self:flex-start}
+.outs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.out{border-radius:10px;min-height:46px;box-shadow:inset 0 0 0 1.5px #cfd7e0;background:#fff;font-weight:600}
+.out[aria-pressed=true]{background:var(--teal-l);color:var(--teal-d);box-shadow:inset 0 0 0 1.5px var(--teal)}
+.form{display:flex;flex-direction:column;gap:12px}
+.notes{white-space:pre-line;overflow-wrap:anywhere;font-size:14px}
+details summary{cursor:pointer;font-weight:700;color:var(--navy);min-height:32px;display:flex;align-items:center;gap:8px;list-style:none}
+details summary::-webkit-details-marker{display:none}
+details summary::before{content:"";width:8px;height:8px;border:solid var(--teal);border-width:0 0 2px 2px;transform:rotate(45deg);transition:transform .15s}
+details[open] summary::before{transform:rotate(-45deg)}
+details .form{padding-top:10px}
+.hi{padding:9px 0;border-bottom:1px solid var(--soft);font-size:14px;overflow-wrap:anywhere}.hi:last-child{border:0}
+
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;border-radius:10px;padding:12px 20px;font-weight:600;z-index:50;box-shadow:0 8px 28px rgba(14,39,69,.3);max-width:calc(100vw - 40px)}
+.phone{display:none}
+
+@media (max-width:1180px){.card{flex-basis:390px}.top{gap:12px 16px;padding:10px 20px}.main{padding:20px}.nav button{padding:10px 12px}}
+@media (max-width:960px){
+  body{font-size:16px;background:#fff}
+  .desk{display:none!important}.phone{display:block}
+  .app{min-height:100vh;min-height:100dvh;background:var(--bg);padding-bottom:88px}
+  .top{padding:14px 20px 20px;flex-wrap:wrap;justify-content:space-between;gap:8px}
+  .top .logo{height:50px}
+  .top .ttl{flex:1 0 100%}.top .ttl h1{color:#fff;font-size:28px}.top .ttl div{color:#cdd8e4}
+  .search{flex:1 0 100%;max-width:none}.search input{height:46px;font-size:16px}
+  .main{display:block;padding:16px}
+  .cards{grid-template-columns:1fr}
+  .uc{border-radius:14px}.uc .n{font-size:21px}.uc .btn{min-height:50px;font-size:17px}
+  .row{background:#fff;border-radius:14px;padding:14px 16px;display:flex;align-items:center;gap:12px;box-shadow:0 1px 2px rgba(14,39,69,.08);width:100%;text-align:right}
+  .row>button{flex:1;min-width:0;text-align:right}.row .n{font-size:19px;font-weight:700;color:var(--navy);overflow-wrap:anywhere}
+  .call{flex:0 0 52px;height:52px;border-radius:50%;background:var(--teal);color:#fff;display:flex;align-items:center;justify-content:center}
+  .list{display:flex;flex-direction:column;gap:12px}
+  .soon{background:#fff;border-radius:14px;padding:4px 16px}.soon button{display:flex;justify-content:space-between;gap:10px;width:100%;min-height:48px;align-items:center;border-bottom:1px solid var(--soft);font-weight:600}.soon button:last-child{border:0}.soon .mut{font-weight:400;white-space:nowrap}
+  .hd h1,.hd h2{font-size:20px}
+  .pills{flex-wrap:nowrap;overflow-x:auto;margin:0 -16px;padding:2px 16px 6px;scrollbar-width:none}.pill{white-space:nowrap;min-height:42px;padding:0 16px}.sel{height:42px;font-size:16px;flex:0 0 auto}
+  .bot{position:fixed;inset:auto 0 0 0;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr);padding:0 8px env(safe-area-inset-bottom);z-index:20}
+  .bot button{min-height:64px;color:var(--muted);font-weight:500}.bot button[aria-current=page]{color:var(--teal);font-weight:800}
+  .full{position:fixed;inset:0;background:#fff;z-index:25;overflow-y:auto;padding-bottom:110px}
+  .full .head{background:var(--navy);color:#fff;padding:8px 20px 20px;display:flex;flex-direction:column;gap:8px}
+  .full .head h1{color:#fff;font-size:30px;overflow-wrap:anywhere}.full .head .mut{color:#cdd8e4}
+  .full .head .stg{color:#cdd8e4}.full .head .stg .on{color:#fff}
+  .bar{display:flex;justify-content:space-between;align-items:center}
+  .back{display:flex;align-items:center;gap:8px;min-height:44px;font-weight:600}
+  .body{padding:20px;display:flex;flex-direction:column;gap:22px}
+  .body .btn{min-height:54px;font-size:18px;border-radius:12px}
+  .out{min-height:64px;font-size:17px;border-radius:12px}
+  .foot{position:fixed;inset:auto 0 0 0;background:#fff;border-top:1px solid var(--line);padding:12px 20px calc(14px + env(safe-area-inset-bottom));z-index:26}
+  .foot .btn{min-height:54px;font-size:18px;border-radius:12px}
+  .toast{bottom:96px;width:max-content}
+  .plist .qa{flex-direction:column;gap:0;padding:10px 0;border-bottom:1px solid var(--soft)}.plist .qa:last-of-type{border:0}.plist .box{background:none;padding:0;gap:0}.plist .qa span:first-child{flex:none}
+  .src td,.src th{padding:10px 6px;font-size:14px}
+}
+@media (max-width:360px){.two{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+<script>
+'use strict';
+var API = 'https://script.google.com/macros/s/AKfycbyjlGnL5Aq8P4IFQKq3ljUjnKO1AxNcMzh8SvtOvGhfOmAJMgxdaucsZtS6NBRZf5tiNg/exec', LOGO = '../logo.webp';
+if (window.top !== window.self) { document.body.textContent = ''; throw new Error('framed'); }
+
+var KEY = '', D = null, Q = '', F = 'הכל', FS = '', FO = '', SEL = '', DR = {}, LOG = null, HIST = {}, ALLU = false, SAVING = false, LASTIN = 0;
+var $ = function(s, r){ return (r || document).querySelector(s); }, $$ = function(s, r){ return [].slice.call((r || document).querySelectorAll(s)); };
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function isPhone(){ return window.matchMedia('(max-width:960px)').matches; }
+function store(k, v){ try { if (v === undefined) return localStorage.getItem(k) || sessionStorage.getItem(k) || ''; localStorage.removeItem(k); sessionStorage.removeItem(k); if (v) (v.keep ? localStorage : sessionStorage).setItem(k, v.val); } catch(e) {} return ''; }
+function call(b){ b.key = KEY; return fetch(API, {method:'POST', headers:{'Content-Type':'text/plain'}, body:JSON.stringify(b)}).then(function(r){ return r.json(); }); }
+function toast(t){ var e = $('#toast'); e.textContent = t; e.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(function(){ e.hidden = true; }, 3500); }
+
+/* ---- תאריכים ---- */
+var DAYS = ['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'];
+function p2(n){ return ('0' + n).slice(-2); }
+function hm(d){ return p2(d.getHours()) + ':' + p2(d.getMinutes()); }
+function d0(d){ return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+function dayDiff(t){ return Math.round((d0(new Date(t)) - d0(new Date())) / 864e5); }
+function whenTxt(t){ var d = new Date(t), n = dayDiff(t); return (n === 0 ? 'היום' : n === 1 ? 'מחר' : n === -1 ? 'אתמול' : n > 1 && n < 7 ? 'יום ' + DAYS[d.getDay()] : d.getDate() + '.' + (d.getMonth() + 1) + (d.getFullYear() !== new Date().getFullYear() ? '.' + d.getFullYear() : '')) + ' ' + hm(d); }
+function ago(t){ var m = Math.max(0, Math.round((Date.now() - t) / 6e4)); return m < 1 ? 'עכשיו' : m === 1 ? 'לפני דקה' : m < 60 ? 'לפני ' + m + ' דקות' : m < 120 ? 'לפני שעה' : m < 1440 ? 'לפני ' + Math.floor(m / 60) + ' שעות' : m < 2880 ? 'לפני יום' : 'לפני ' + Math.floor(m / 1440) + ' ימים'; }
+function at(days, h){ var d = d0(new Date()); d.setDate(d.getDate() + days); if (d.getDay() === 6) d.setDate(d.getDate() + 1); d.setHours(h, 0, 0, 0); return d.getTime(); }
+function local(t){ var d = new Date(t); return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()) + 'T' + hm(d); }
+
+/* ---- נתוני ליד ---- */
+var ST = {'חדש':['#007370','#fff',0],'אין מענה':['#e6eaef','#3c4757',0],'פולואפ':['#fbf0dc','#6f4d10',1],'נקבעה פגישה':['#e1ebf5','#18406b',2],'היה בפגישה':['#e1ebf5','#18406b',2],'ממתין להחלטה':['#fbf0dc','#6f4d10',3],'לקוח':['#0e2745','#fff',4],'מעקב עתידי':['#efeaf6','#4d3b75',1],'לא רלוונטי':['#e6eaef','#3c4757',0]};
+var STAGES = ['ליד חדש','שיחה','פגישה','החלטה','סגירה'];
+function pill(s){ var c = ST[s] || ST['חדש']; return '<span class="st" style="background:' + c[0] + ';color:' + c[1] + '">' + esc(s) + '</span>'; }
+function srcName(c){
+  var s = D.sources[c]; if (s) return s.name.replace(/^שותף: /, '');
+  if (/^MAPA-/i.test(c)) { var k = c.slice(5), m = D.sources[k]; return m ? m.name.replace(/^שותף: /, '') : 'השאלון'; }
+  return c || 'ישיר';
+}
+var LBL = {'סוף החודש':'כשנכנסת משכורת','מה הכי מתאר':'במשפט אחד','בעוד שנה':'המטרה לשנה','מתי רוצים שינוי':'מתי להתחיל','מה גורם לרצות לשנות':'למה עכשיו','סגנון':'הסגנון שיצא','מה חשוב עכשיו':'מה חשוב להם','במינוס':'כמה זמן במינוס','תיקון רכב 3,500':'תיקון של 3,500 ₪'};
+var FIRST = ['כשנכנסת משכורת','במשפט אחד','למה עכשיו','מה חשוב להם','המטרה לשנה','מתי להתחיל'];
+function answers(l){
+  var mapa = /^MAPA-/i.test(l.src), res = [];
+  String(l.answers || '').split(' | ').forEach(function(x){
+    var i = x.indexOf(': '); if (i < 0) { if (x) res.push(['', x]); return; }
+    var k = x.slice(0, i), v = x.slice(i + 2);
+    if (!mapa) { res.push([LBL[k] || k, v]); return; }
+    if (k === 'מתי להתחיל') return; // בשאלון החדש השדה הזה מחזיק את שם השאלון
+    v.split(' · ').forEach(function(y){ var j = y.indexOf(': '); if (j > 0) { var kk = y.slice(0, j); res.push([LBL[kk] || kk, y.slice(j + 2).replace(/^"|"$/g, '')]); } else res.push([LBL[k] || k, y]); });
+  });
+  return res;
+}
+function startWhen(l){ var a = answers(l).filter(function(x){ return x[0] === 'מתי להתחיל'; })[0], v = a ? a[1] : ''; return v === 'כבר עכשיו' ? 'מיידי' : v; }
+function heat(l){ var w = startWhen(l); return w === 'מיידי' || /עכשיו|השבוע/.test(w) ? 0 : /חודש$/.test(w) ? 1 : w ? 3 : 2; }
+function nextTxt(l){
+  if (l.status === 'נקבעה פגישה' && l.meet) return l.meet < Date.now() ? 'לסכם פגישה' : 'פגישה, ' + whenTxt(l.meet);
+  return (l.next || (l.status === 'חדש' ? 'שיחה ראשונה' : '')) + (l.remind ? (l.next ? ', ' : '') + whenTxt(l.remind) : '') || '-';
+}
+function late(l){ return l.status === 'נקבעה פגישה' ? l.meet && l.meet < Date.now() : l.remind && l.remind < Date.now(); }
+function urgent(){
+  var now = Date.now(), end = d0(new Date()).getTime() + 864e5, res = [];
+  D.leads.forEach(function(l){
+    if (l.arch) return;
+    var u = null;
+    if (l.status === 'נקבעה פגישה' && l.meet && l.meet < now) u = [1, l.meet, 'k1', 'פגישה לסיכום', whenTxt(l.meet), 'הפגישה הסתיימה', 'סיכום פגישה'];
+    else if (l.status === 'נקבעה פגישה' && l.meet && l.meet < end) u = [2, l.meet, 'k3', 'פגישה היום', hm(new Date(l.meet)), l.next && l.next !== 'פגישה' ? l.next : 'פגישת מיפוי', 'פתיחת כרטיס'];
+    else if (l.status !== 'נקבעה פגישה' && l.remind && l.remind < end) u = [2, l.remind, l.remind < now ? 'k1' : 'k2', l.status === 'אין מענה' ? 'אין מענה' : 'פולואפ', whenTxt(l.remind).replace(/^היום /, ''), l.next || l.status, 'פתיחת כרטיס'];
+    else if (l.status === 'חדש') u = [3, heat(l) * 1e14 - l.date, 'k3', 'ליד חדש', ago(l.date), l.next || (startWhen(l) ? 'רוצה להתחיל: ' + startWhen(l) : l.fit === 'לא הושלם' ? 'לא סיים את השאלון' : 'שיחה ראשונה'), 'פתיחת כרטיס'];
+    else if (l.status !== 'לקוח' && l.status !== 'נקבעה פגישה' && !l.remind) u = [4, l.date, 'k2', l.status, '', 'בלי מועד לחזור', 'פתיחת כרטיס'];
+    else if (l.status === 'נקבעה פגישה' && !l.meet) u = [4, l.date, 'k2', 'נקבעה פגישה', '', 'חסר מועד לפגישה', 'פתיחת כרטיס'];
+    if (u) res.push({l:l, p:u[0], s:u[1], k:u[2], why:u[3], time:u[4], todo:u[5], cta:u[6]});
+  });
+  return res.sort(function(a, b){ return a.p - b.p || a.s - b.s; });
+}
+function soon(){
+  var end = d0(new Date()).getTime() + 864e5;
+  return D.leads.filter(function(l){ return !l.arch && (l.status === 'נקבעה פגישה' ? l.meet : l.remind) >= end; })
+    .map(function(l){ var m = l.status === 'נקבעה פגישה'; return {l:l, t:m ? l.meet : l.remind, m:m}; }).sort(function(a, b){ return a.t - b.t; }).slice(0, 6);
+}
+function filtered(){
+  var q = Q.trim(), qd = q.replace(/\D/g, '');
+  return D.leads.filter(function(l){
+    if (F === 'הכל' ? l.arch && !q : l.status !== F) return false;
+    if (FS && srcName(l.src) !== FS) return false;
+    if (FO && (FO === '-' ? l.owner : l.owner !== FO)) return false;
+    return !q || l.name.indexOf(q) >= 0 || l.tags.indexOf(q) >= 0 || (qd.length > 2 && l.phone.replace(/\D/g, '').indexOf(qd) >= 0);
+  }).sort(function(a, b){ return b.date - a.date; });
+}
+function lead(id){ return D.leads.filter(function(l){ return l.id === id; })[0]; }
+function dr(id){ return DR[id] || (DR[id] = {st:'', t:0, custom:false, note:'', reason:'', amount:'', more:false}); }
+function dirty(id){ var x = DR[id]; return !!(x && (x.st || x.note)); }
+
+/* ---- וואטסאפ מוכן לפי סטטוס. הנוסחים ממתינים לאישור מתן ---- */
+function waLink(l){
+  if (!/^05\d{8}$/.test(l.phone.replace(/\D/g, ''))) return '';
+  var who = D.user === 'רואי' ? 'מהצוות של מתן' : D.user, hi = 'היי ' + l.name.split(' ')[0] + ', כאן ' + who + ' ממסע להצלחה. ';
+  var t = {'חדש': (l.answers ? 'קיבלתי את התשובות שלך. ' : 'קיבלתי את הפנייה שלך. ') + 'מתי נוח לך לשיחה קצרה?',
+    'אין מענה': 'ניסיתי להתקשר ולא הצלחתי לתפוס אותך. מתי נוח לך לדבר?', 'פולואפ': 'בהמשך לשיחה שלנו, מתי נוח לך שנדבר?',
+    'נקבעה פגישה': l.meet ? 'קבענו פגישה ל' + whenTxt(l.meet).replace(/ (\d\d:\d\d)$/, ' בשעה $1') + '. מתאים לך?' : 'מתי נוח לך להיפגש?',
+    'היה בפגישה': 'תודה על הפגישה. מתי נוח לך שנדבר?', 'ממתין להחלטה': 'בהמשך לפגישה שלנו, יש שאלות שאפשר לעזור בהן?', 'מעקב עתידי': 'דיברנו לפני כמה זמן. זה זמן טוב לדבר?'}[l.status] || '';
+  return 'https://wa.me/972' + l.phone.replace(/\D/g, '').slice(1) + '?text=' + encodeURIComponent(hi + t);
+}
+
+/* ---- כניסה וטעינה ---- */
+function login(msg){
+  D = null;
+  $('#root').innerHTML = '<div class="login"><form id="lf"><img src="' + LOGO + '" alt="מסע להצלחה"><h1 style="font-size:24px;text-align:center">כניסה ללידים</h1>' +
+    '<label class="lab">קוד כניסה אישי<input class="in" id="k" type="password" autocomplete="current-password" dir="ltr"></label>' +
+    '<label class="chk"><input type="checkbox" id="kp"> להישאר מחובר במכשיר הזה</label><div class="err" role="alert">' + esc(msg || '') + '</div><button class="btn b1 wide">כניסה</button></form></div>';
+  $('#lf').onsubmit = function(e){ e.preventDefault(); KEY = $('#k').value.trim(); if (!KEY) return; var keep = $('#kp').checked; $('#lf .btn').disabled = true; load('login', keep); };
+  $('#k').focus();
+}
+var ERR = {key:'קוד שגוי', locked:'יותר מדי ניסיונות. נסו שוב בעוד 10 דקות', busy:'יש עומס. נסו שוב בעוד דקה', server:'משהו השתבש בשרת. נסו שוב',
+  gone:'הליד כבר לא קיים בגיליון', remind:'צריך לבחור מתי לחזור', meet:'צריך לבחור מועד לפגישה', reason:'צריך לבחור סיבה', email:'כתובת המייל לא תקינה', invalid:'אחד הפרטים לא תקין'};
+function load(act, keep){
+  return call({action:act || 'list'}).then(function(j){
+    if (!j.ok) { if (j.error === 'key' || j.error === 'locked') { store('msk', null); login(act === 'login' || j.error === 'locked' ? ERR[j.error] : 'צריך להיכנס מחדש'); } else if (D) toast(ERR[j.error] || ERR.server); else login(ERR[j.error] || ERR.server); return; }
+    if (act === 'login') store('msk', {keep:keep, val:KEY});
+    var first = !D; D = j; if (first || act === 'login') render(); else soft();
+  }).catch(function(){ if (D) toast('אין חיבור. מנסים שוב בעוד דקה'); else login('אין חיבור לשרת. נסו שוב'); });
+}
+/* רענון שקט: לא נוגעים בכרטיס שיש בו משהו שלא נשמר או שכותבים בו */
+function soft(){
+  if (SEL && !lead(SEL)) SEL = '';
+  var a = document.activeElement, typing = a && /INPUT|TEXTAREA|SELECT/.test(a.tagName);
+  renderMain(); if (!typing && !dirty(SEL) && !$('.cardbox details[open]')) renderCard();
+}
+setInterval(function(){ if (D && !document.hidden && !SAVING) load(); }, 60000);
+document.addEventListener('visibilitychange', function(){ if (!document.hidden && D && !SAVING) load(); });
+
+/* ---- ניווט ---- */
+function route(){ var h = decodeURIComponent(location.hash.slice(1)).split('/'); return {v: ['all','sources','log','lead','sum'].indexOf(h[0]) >= 0 ? h[0] : 'urgent', id: h[1] || ''}; }
+function go(h){ if (location.hash === '#' + h) render(); else location.hash = h; }
+window.addEventListener('hashchange', function(){ if (D) render(); });
+var mq = window.matchMedia('(max-width:960px)'); mq.addEventListener('change', function(){ if (D) render(); });
+function openLead(id){ if (isPhone()) go('lead/' + id); else { SEL = id; if (['sources','log'].indexOf(route().v) >= 0) go(''); else { renderMain(); renderCard(); $('.card').scrollTop = 0; } } }
+
+var I = {search:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#cdd8e4" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>',
+  call:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg>',
+  back:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>'};
+
+function render(){
+  var r = route(), ph = isPhone(); if (r.id && !lead(r.id)) { location.replace('#'); return; }
+  if (r.id) SEL = r.id;
+  var tab = r.v === 'sources' || r.v === 'log' ? r.v : 'leads';
+  var nav = function(v, t, on){ return '<button data-go="' + v + '"' + (on ? ' aria-current="page"' : '') + '>' + t + '</button>'; };
+  var ttl = {urgent:'לטיפול מיידי', all:'כל הלידים', sources:'מקורות', log:'יומן פעולות'}[r.v] || 'לידים';
+  $('#root').innerHTML = '<div class="app"><header class="top"><img class="logo" src="' + LOGO + '" alt="מסע להצלחה">' +
+    '<nav class="nav desk" aria-label="ראשי">' + nav('', 'לידים', tab === 'leads') + nav('sources', 'מקורות', tab === 'sources') + nav('log', 'יומן פעולות', tab === 'log') + '</nav>' +
+    (!ph || r.v === 'all' ? '<label class="search"' + (ph ? ' style="order:3"' : '') + '>' + I.search + '<input type="search" id="q" aria-label="חיפוש ליד" placeholder="חיפוש לפי שם או טלפון" value="' + esc(Q) + '"></label>' : '') +
+    '<div class="me"><button id="mb" aria-haspopup="true" aria-expanded="false" aria-label="תפריט של ' + esc(D.user) + '"><span class="av">' + esc(D.user[0]) + '</span><span class="desk">' + esc(D.user) + '</span></button><div class="menu" id="mn" hidden>' + (ph ? '<button data-go="log">יומן פעולות</button>' : '') + '<button id="rf">רענון</button><button id="lo">התנתקות</button></div></div>' +
+    (ph ? '<div class="ttl"><h1>' + ttl + '</h1><div id="sub"></div></div>' : '') + '</header><main class="main" id="main"></main>' +
+    '<nav class="bot phone" aria-label="ראשי">' + nav('', 'לטיפול', r.v === 'urgent') + nav('all', 'כל הלידים', r.v === 'all') + nav('sources', 'מקורות', r.v === 'sources') + '</nav></div><div id="full"></div>';
+  if ($('.bot')) $('.bot').style.display = ph ? '' : 'none';
+  $$('[data-go]').forEach(function(b){ b.onclick = function(){ go(b.dataset.go); }; });
+  $('#mb').onclick = function(e){ e.stopPropagation(); var m = $('#mn'); m.hidden = !m.hidden; this.setAttribute('aria-expanded', !m.hidden); };
+  $('#rf').onclick = function(){ load().then(function(){ toast('מעודכן'); }); };
+  $('#lo').onclick = function(){ store('msk', null); KEY = ''; DR = {}; HIST = {}; LOG = null; Q = ''; SEL = ''; location.hash = ''; login(); };
+  if ($('#q')) $('#q').oninput = function(){ Q = this.value; if (!isPhone() && tab !== 'leads') { go(''); $('#q').focus(); $('#q').setSelectionRange(Q.length, Q.length); } else renderMain(); };
+  renderMain(); renderCard();
+}
+document.addEventListener('click', function(){ var m = $('#mn'); if (m && !m.hidden) { m.hidden = true; $('#mb').setAttribute('aria-expanded', 'false'); } });
+document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && $('#mn')) $('#mn').hidden = true; });
+
+function count(n, a, b){ return n === 1 ? a : n + ' ' + b; }
+function renderMain(){
+  var r = route(), ph = isPhone(), m = $('#main'), h = ''; if (!m) return;
+  if (r.v === 'sources') h = viewSources(); else if (r.v === 'log') h = viewLog();
+  else if (ph) h = r.v === 'all' ? viewAllPhone() : viewUrgentPhone();
+  else {
+    var keep = $('#cardbox');
+    if (!keep) { m.innerHTML = '<div class="col" id="col"></div><aside class="card cardbox" id="cardbox" aria-label="כרטיס ליד"></aside>'; }
+    $('#col').innerHTML = viewDesk(); bindMain($('#col')); return;
+  }
+  var pl = $('.pills', m), sx = pl ? pl.scrollLeft : 0;
+  m.innerHTML = '<div class="col">' + h + '</div>'; if ($('.pills', m)) $('.pills', m).scrollLeft = sx; bindMain(m);
+}
+function bindMain(m){
+  $$('[data-id]', m).forEach(function(b){ b.onclick = function(e){ if (e.target.closest('a')) return; var id = b.dataset.id; if (isPhone() && b.dataset.sum) go('sum/' + id); else openLead(id); }; });
+  $$('[data-f]', m).forEach(function(b){ b.onclick = function(){ F = b.dataset.f; renderMain(); }; });
+  if ($('#fs', m)) $('#fs', m).onchange = function(){ FS = this.value; renderMain(); };
+  if ($('#fo', m)) $('#fo', m).onchange = function(){ FO = this.value; renderMain(); };
+  if ($('#mo', m)) $('#mo', m).onclick = function(){ ALLU = !ALLU; renderMain(); };
+}
+function ucard(u, main){ return '<div class="uc"><div class="r"><span class="' + u.k + '">' + esc(u.why) + '</span><span class="mut" style="font-weight:500">' + esc(u.time) + '</span></div><div><div class="n">' + esc(u.l.name) + '</div><div class="mut" style="font-size:14px">' + esc(u.todo) + '</div></div><button class="btn ' + (main ? 'b1' : 'b4') + '" data-id="' + esc(u.l.id) + '"' + (u.p === 1 ? ' data-sum="1"' : '') + '>' + u.cta + '</button></div>'; }
+function filters(){
+  var c = {}; D.leads.forEach(function(l){ c[l.status] = (c[l.status] || 0) + 1; });
+  var fs = ['הכל'].concat(D.statuses.filter(function(s){ return c[s] || s === F || ['חדש','פולואפ','נקבעה פגישה','ממתין להחלטה','לקוח'].indexOf(s) >= 0; }));
+  var ss = {}; D.leads.forEach(function(l){ ss[srcName(l.src)] = 1; }); if (FS) ss[FS] = 1;
+  var opt = function(v, t, cur){ return '<option value="' + esc(v) + '"' + (v === cur ? ' selected' : '') + '>' + esc(t) + '</option>'; };
+  return '<div class="pills">' + fs.map(function(s){ return '<button class="pill" data-f="' + esc(s) + '" aria-pressed="' + (F === s) + '">' + esc(s) + (c[s] ? ' ' + c[s] : '') + '</button>'; }).join('') +
+    '<select class="sel" id="fs" aria-label="סינון לפי מקור">' + opt('', 'כל המקורות', FS) + Object.keys(ss).sort().map(function(s){ return opt(s, s, FS); }).join('') + '</select>' +
+    '<select class="sel" id="fo" aria-label="סינון לפי אחראי">' + opt('', 'כל האחראים', FO) + D.users.map(function(s){ return opt(s, s, FO); }).join('') + opt('-', 'בלי אחראי', FO) + '</select></div>';
+}
+function noLeads(){ return D.leads.length ? 'אין לידים שמתאימים לסינון הזה.' : 'עוד אין לידים. ליד חדש יופיע כאן ברגע שייכנס.'; }
+function viewDesk(){
+  var u = urgent(), show = ALLU ? u : u.slice(0, 6), rows = filtered();
+  return '<section class="sec"><div class="hd"><h1>לטיפול מיידי</h1><span class="mut">' + (u.length ? count(u.length, 'ליד אחד', 'לידים') + ', לפי סדר עדיפות' : '') + '</span></div>' +
+    (u.length ? '<div class="cards">' + show.map(function(x, i){ return ucard(x, i === 0); }).join('') + '</div>' + (u.length > 6 ? '<button class="link" id="mo">' + (ALLU ? 'הצגת הראשונים בלבד' : 'הצגת כל ה-' + u.length) + '</button>' : '') : '<div class="empty">אין כרגע מה לטפל בו. הפולואפים הבאים מופיעים בטבלה.</div>') + '</section>' +
+    '<section class="sec"><div class="hd"><h2>כל הלידים</h2><span class="mut">' + rows.length + '</span></div>' + filters() +
+    (rows.length ? '<div class="tw"><table class="leads"><thead><tr><th scope="col">ליד</th><th scope="col">סטטוס</th><th scope="col">מתי להתחיל</th><th scope="col">מקור</th><th scope="col">אחראי</th><th scope="col">הצעד הבא</th></tr></thead><tbody>' +
+      rows.map(function(l){ return '<tr data-id="' + esc(l.id) + '"' + (l.id === SEL ? ' class="on"' : '') + '><td><button class="nm">' + esc(l.name) + '</button><span class="ph"><span class="ltr">' + esc(l.phone) + '</span></span></td><td>' + pill(l.status) + '</td><td>' + esc(startWhen(l) || '-') + '</td><td>' + esc(srcName(l.src)) + '</td><td>' + esc(l.owner || '-') + '</td><td' + (late(l) ? ' class="late"' : '') + '>' + esc(nextTxt(l)) + '</td></tr>'; }).join('') + '</tbody></table></div>' : '<div class="empty">' + noLeads() + '</div>') + '</section>';
+}
+function rowPhone(l, line, k){ return '<div class="row"><button data-id="' + esc(l.id) + '"><span class="' + (k || 'mut') + '" style="font-size:14px;font-weight:700;display:block">' + line + '</span><span class="n" style="display:block">' + esc(l.name) + '</span><span class="mut" style="font-size:14px">' + esc(k ? '' : nextTxt(l)) + '</span></button><a class="call" href="tel:' + esc(l.phone.replace(/[^\d+]/g, '')) + '" aria-label="חיוג ל' + esc(l.name) + '">' + I.call + '</a></div>'; }
+function viewUrgentPhone(){
+  var u = urgent(), s = soon(); if ($('#sub')) $('#sub').textContent = u.length ? count(u.length, 'ליד אחד', 'לידים') + ', לפי סדר עדיפות' : 'הכול מטופל';
+  return '<div class="list">' + (u.length ? u.map(function(x, i){ return i === 0 ? ucard(x, true) : rowPhone(x.l, esc(x.why + (x.time ? ', ' + x.time : '')), x.k).replace('<span class="mut" style="font-size:14px"></span>', '<span class="mut" style="font-size:14px">' + esc(x.todo) + '</span>'); }).join('') : '<div class="empty">אין כרגע מה לטפל בו.</div>') + '</div>' +
+    (s.length ? '<section class="sec"><h2 style="font-size:18px">פולואפים קרובים</h2><div class="soon">' + s.map(function(x){ return '<button data-id="' + esc(x.l.id) + '"><span>' + esc(x.l.name) + '</span><span class="mut">' + (x.m ? 'פגישה, ' : '') + esc(whenTxt(x.t)) + '</span></button>'; }).join('') + '</div></section>' : '');
+}
+function viewAllPhone(){ var rows = filtered(); if ($('#sub')) $('#sub').textContent = count(rows.length, 'ליד אחד', 'לידים'); return filters() + '<div class="list">' + (rows.length ? rows.map(function(l){ return rowPhone(l, pill(l.status)); }).join('') : '<div class="empty">' + noLeads() + '</div>') + '</div>'; }
+function viewSources(){
+  var by = {}, name = {}, add = function(c){ var n = srcName(c); if (!by[n]) by[n] = {v:0, s:0, l:0, m:0, c:0}; return by[n]; };
+  Object.keys(D.sources).forEach(function(c){ var s = D.sources[c]; if (s.visits || s.starts) { var b = add(c); b.v += s.visits; b.s += s.starts; } });
+  D.leads.forEach(function(l){ var b = add(l.src); b.l++; if (l.meet || ['היה בפגישה','ממתין להחלטה','לקוח'].indexOf(l.status) >= 0) b.m++; if (l.status === 'לקוח') b.c++; });
+  var ks = Object.keys(by).sort(function(a, b){ return by[b].c - by[a].c || by[b].l - by[a].l || by[b].v - by[a].v; });
+  if ($('#sub')) $('#sub').textContent = 'מאיפה מגיעים הלידים';
+  return '<section class="sec"><div class="hd desk"><h1>מקורות</h1><span class="mut">מאיפה מגיעים הלידים, ומה קורה איתם</span></div>' + (ks.length ? '<div class="tw src"><table><thead><tr><th scope="col">מקור</th><th scope="col">כניסות</th><th scope="col">לידים</th><th scope="col">פגישות</th><th scope="col">לקוחות</th></tr></thead><tbody>' +
+    ks.map(function(k){ var b = by[k]; return '<tr><td>' + esc(k) + '</td><td>' + (b.v || '-') + '</td><td>' + b.l + '</td><td>' + b.m + '</td><td>' + b.c + '</td></tr>'; }).join('') + '</tbody></table></div>' : '<div class="empty">עוד אין נתונים.</div>') + '</section>';
+}
+function det(s){ return esc(s).replace(/https:\/\/[^\s<]+/g, function(u){ return '<a href="' + u + '" target="_blank" rel="noopener noreferrer">האזנה</a>'; }).replace(/הקלטה: <a/g, '<a'); }
+function viewLog(){
+  if ($('#sub')) $('#sub').textContent = '200 הפעולות האחרונות';
+  if (!LOG || Date.now() - LOG.at > 30000) { if (!LOG || !LOG.busy) { LOG = {at:Date.now(), busy:true, list:LOG && LOG.list}; call({action:'log'}).then(function(j){ LOG = {at:Date.now(), list:j.ok ? j.log : []}; if (route().v === 'log') renderMain(); }).catch(function(){ LOG = null; toast('אין חיבור. נסו שוב'); }); } }
+  var L = LOG && LOG.list;
+  return '<section class="sec"><div class="hd desk"><h1>יומן פעולות</h1><span class="mut">200 הפעולות האחרונות</span></div>' + (!L ? '<div class="empty">טוען...</div>' : !L.length ? '<div class="empty">עוד אין פעולות.</div>' :
+    isPhone() ? '<div class="soon">' + L.map(function(x){ return '<div class="hi"><div class="mut">' + esc(whenTxt(x.t)) + ', ' + esc(x.who) + '</div><b>' + esc(x.act) + (x.name ? ', ' + esc(x.name) : '') + '</b><div>' + det(x.det) + '</div></div>'; }).join('') + '</div>' :
+    '<div class="tw"><table><thead><tr><th scope="col">מתי</th><th scope="col">מי</th><th scope="col">ליד</th><th scope="col">פעולה</th><th scope="col">פירוט</th></tr></thead><tbody>' + L.map(function(x){ return '<tr><td>' + esc(whenTxt(x.t)) + '</td><td>' + esc(x.who) + '</td><td>' + esc(x.name || '-') + '</td><td>' + esc(x.act) + '</td><td class="long">' + det(x.det) + '</td></tr>'; }).join('') + '</tbody></table></div>') + '</section>';
+}
+
+/* ---- כרטיס ליד ---- */
+var PT = [[360,64],[280,61],[200,54.5],[120,41],[40,12]], CV = ['C333.3,63.3 306.7,62.4 280,61','C253.3,59.6 226.7,57.5 200,54.5','C173.3,51.5 146.7,47.3 120,41','C93.3,34.5 66.7,25.7 40,12'];
+function curve(l, dark){
+  var n = (ST[l.status] || [0,0,0])[2], c = dark ? ['#1a3657','#5b7896','#fff','#0e2745','#8fa4ba'] : ['#f3f5f8','#cfd7e0','#0e2745','#fff','#8b98a7'], line = 'M360,64 ' + CV.join(' ');
+  return '<div><svg viewBox="0 -34 400 110" style="width:100%;display:block" role="img" aria-label="שלב ' + (n + 1) + ' מתוך 5: ' + STAGES[n] + '"><path d="' + line + ' L40,76 L360,76 Z" fill="' + c[0] + '"/><path d="' + line + '" fill="none" stroke="' + c[1] + '" stroke-width="4" stroke-linecap="round"/><path d="M40,12 L40,-30" stroke="' + c[2] + '" stroke-width="2.5" stroke-linecap="round"/>' +
+    '<g class="flag"><path d="M40,-28 C34,-33 28,-23 22,-27 C18,-29.5 14,-28 10,-26 L15,-19 L10,-11 C14,-13 18,-14.5 22,-12 C28,-8 34,-18 40,-13 Z" fill="#c9a15b"/><path d="M26,-24.5 L27.1,-21.5 L30.3,-21.4 L27.8,-19.4 L28.6,-16.4 L26,-18.1 L23.4,-16.4 L24.2,-19.4 L21.7,-21.4 L24.9,-21.5 Z" fill="#0e2745"/></g>' +
+    (n ? '<path d="M360,64 ' + CV.slice(0, n).join(' ') + '" fill="none" stroke="#c9a15b" stroke-width="4" stroke-linecap="round"/>' : '') + PT.map(function(p){ return '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="5" fill="' + c[3] + '" stroke="' + c[4] + '" stroke-width="2"/>'; }).join('') +
+    '<circle cx="' + PT[n][0] + '" cy="' + PT[n][1] + '" r="9" fill="' + (dark ? '#c9a15b' : '#0e2745') + '" stroke="' + (dark ? '#fff' : '#c9a15b') + '" stroke-width="3"/></svg><div class="stg" aria-hidden="true">' + STAGES.map(function(s, i){ return '<span' + (i === n ? ' class="on"' : '') + '>' + s + '</span>'; }).join('') + '</div></div>';
+}
+function actions(l){ var w = waLink(l), t = l.phone.replace(/[^\d+]/g, ''); return '<div class="two">' + (t ? '<a class="btn b1" href="tel:' + esc(t) + '">חיוג <span class="ltr desk">' + esc(l.phone) + '</span></a>' : '') + (w ? '<a class="btn b2" href="' + esc(w) + '" target="_blank" rel="noopener noreferrer">הודעת וואטסאפ</a>' : '') + '</div>'; }
+function answersBox(l){
+  var a = answers(l), top = FIRST.map(function(k){ return a.filter(function(x){ return x[0] === k; })[0]; }).filter(Boolean), rest = a.filter(function(x){ return top.indexOf(x) < 0; });
+  if (!top.length) { top = rest.slice(0, 5); rest = rest.slice(5); }
+  var row = function(x){ return '<div class="qa"><span>' + esc(x[0]) + '</span><span>' + esc(x[1]) + '</span></div>'; };
+  return '<div class="box"><h3>תשובות מהשאלון</h3>' + (a.length ? top.map(row).join('') + (rest.length ? '<details><summary>כל התשובות</summary>' + rest.map(row).join('') + '</details>' : '') : '<div class="mut">' + (l.fit === 'לא הושלם' ? 'השאיר פרטים ולא סיים את השאלון.' : 'אין תשובות.') + '</div>') + '</div>';
+}
+function meetingMode(l){ return ['היה בפגישה','ממתין להחלטה'].indexOf(l.status) >= 0 || (l.status === 'נקבעה פגישה' && l.meet && l.meet < Date.now()); }
+function sumForm(l){
+  var x = dr(l.id), mm = meetingMode(l), base = mm ? ['לקוח','ממתין להחלטה','פולואפ','לא רלוונטי'] : ['פולואפ','אין מענה','נקבעה פגישה','לא רלוונטי'];
+  var rest = D.statuses.filter(function(s){ return base.indexOf(s) < 0 && s !== 'חדש'; }), list = x.more || rest.indexOf(x.st) >= 0 ? base.concat(rest) : base, h = '';
+  h += '<div class="form"><div class="t">' + (mm ? 'סיכום פגישה' : 'סיכום שיחה') + '</div><div class="outs" role="group" aria-label="מה יצא">' + list.map(function(s){ return '<button class="out" data-o="' + s + '" aria-pressed="' + (x.st === s) + '">' + s + '</button>'; }).join('') + '</div>' + (list.length === base.length ? '<button class="link" data-more="1">עוד סטטוסים</button>' : '');
+  if (['אין מענה','פולואפ','היה בפגישה','ממתין להחלטה','מעקב עתידי'].indexOf(x.st) >= 0) {
+    h += '<div class="t">מתי לחזור?</div><div class="pills" style="flex-wrap:wrap;margin:0;padding:0">' + times(x.st).map(function(t){ return '<button class="pill" data-t="' + t + '" aria-pressed="' + (!x.custom && x.t === t) + '">' + esc(whenTxt(t)) + '</button>'; }).join('') + '<button class="pill" data-cu="1" aria-pressed="' + x.custom + '">מועד אחר</button></div>' + (x.custom ? dt(x.t, 'מועד לחזור') : '');
+  } else if (x.st === 'נקבעה פגישה') h += '<label class="lab">מועד הפגישה' + dt(x.t, 'מועד הפגישה') + '</label>';
+  else if (x.st === 'לא רלוונטי') h += '<div class="t">למה?</div><div class="pills" style="flex-wrap:wrap;margin:0;padding:0">' + ['לא מעוניין','לא מתאים לליווי','תקציב','מספר שגוי','אחר'].map(function(s){ return '<button class="pill" data-r="' + s + '" aria-pressed="' + (x.reason === s) + '">' + s + '</button>'; }).join('') + '</div>';
+  else if (x.st === 'לקוח') h += '<label class="lab">סכום העסקה (לא חובה)<input class="in" id="am" type="number" inputmode="numeric" min="0" value="' + esc(x.amount || l.amount || '') + '"></label>';
+  h += '<label class="lab">הערות<textarea class="in" id="nt" rows="3" maxlength="2000" placeholder="הערות לשיחה הבאה">' + esc(x.note) + '</textarea></label><div class="err" id="se" role="alert"></div></div>';
+  return h;
+}
+function dt(t, lab){ return '<input class="in" id="dt" type="datetime-local" aria-label="' + lab + '" min="' + local(Date.now() - 864e5) + '" value="' + (t ? local(t) : '') + '">'; }
+function times(st){
+  var now = new Date(), r = [], day = now.getDay();
+  if (st === 'מעקב עתידי') return [at(30, 10), at(90, 10), at(180, 10)];
+  if (day < 5 && now.getHours() < 16) r.push(at(0, 17));
+  r.push(at(1, 10)); if (st !== 'אין מענה') r.push(at(3, 10)); r.push(at(7, 10));
+  return r.filter(function(t, i){ return r.indexOf(t) === i; });
+}
+function extra(l){
+  var opt = function(a, c){ return a.map(function(v){ return '<option value="' + esc(v[0]) + '"' + (v[0] === c ? ' selected' : '') + '>' + esc(v[1]) + '</option>'; }).join(''); };
+  var pay = D.payLink && /^https:\/\//.test(D.payLink) && waLink(l) ? '<a class="btn b4 wide" target="_blank" rel="noopener noreferrer" href="https://wa.me/972' + l.phone.replace(/\D/g, '').slice(1) + '?text=' + encodeURIComponent('היי ' + l.name.split(' ')[0] + ', זה הקישור לתשלום: ' + D.payLink) + '">שליחת קישור לתשלום</a>' : '';
+  return (l.note ? '<div><div class="t">מה כתבנו עד עכשיו</div><div class="notes">' + esc(l.note) + '</div></div>' : '') +
+    '<details><summary>פרטים נוספים</summary><div class="form"><div class="mut" style="font-size:14px">נכנס ' + esc(whenTxt(l.date)) + (l.camp ? '. קמפיין: ' + esc(l.camp) : '') + (l.product ? '. ' + esc(l.product) : '') + '</div>' +
+    '<div class="two"><label class="lab">אחראי<select class="in" id="xo">' + opt([['','ללא']].concat(D.users.map(function(u){ return [u, u]; })), l.owner) + '</select></label><label class="lab">תשלום<select class="in" id="xp">' + opt([['','לא נרשם'],['לא שולם','לא שולם'],['שולם חלקית','שולם חלקית'],['שולם','שולם']], l.pay) + '</select></label></div>' +
+    '<label class="lab">מייל<input class="in" id="xe" type="email" dir="ltr" value="' + esc(l.email) + '"></label><div class="two"><label class="lab">סכום עסקה<input class="in" id="xa" type="number" inputmode="numeric" min="0" value="' + (l.amount || '') + '"></label><label class="lab">תוויות<input class="in" id="xt" maxlength="200" value="' + esc(l.tags) + '"></label></div>' + pay +
+    '<div class="err" id="xr" role="alert"></div><button class="btn b2 wide" id="xs">שמירת הפרטים</button></div></details><details id="hd"><summary>היסטוריה</summary><div id="hl"></div></details>';
+}
+function head(l){ return esc((l.who ? l.who + '. ' : '') + 'מקור: ' + srcName(l.src)); }
+function nowLine(l){ var n = nextTxt(l); return l.status !== 'חדש' && n !== '-' ? '<div class="now' + (late(l) ? ' late' : '') + '">הצעד הבא: ' + esc(n) + '</div>' : ''; }
+
+function renderCard(){
+  var r = route(), ph = isPhone();
+  if (ph) {
+    var f = $('#full'); if (!f) return; if ((r.v !== 'lead' && r.v !== 'sum') || !lead(r.id)) { f.innerHTML = ''; return; }
+    var l = lead(r.id), y = f.firstChild ? f.firstChild.scrollTop : 0, same = f.dataset.k === r.v + r.id;
+    if (r.v === 'lead') f.innerHTML = '<div class="full cardbox"><div class="head"><div class="bar"><button class="back" data-b="">' + I.back + 'חזרה</button>' + pill(l.status).replace('#007370;color:#fff', '#22b5ae;color:#0e2745') + '</div><div><h1>' + esc(l.name) + '</h1><div class="mut">' + head(l) + ', ' + ago(l.date) + '</div></div>' + curve(l, true) + '</div><div class="body">' + actions(l) + nowLine(l) + '<div class="plist">' + answersBox(l) + '</div>' + extra(l) + '</div></div><div class="foot"><button class="btn b3 wide" id="gs">' + (meetingMode(l) ? 'סיכום פגישה' : 'סיכום שיחה') + '</button></div>';
+    else f.innerHTML = '<div class="full cardbox"><div class="body" style="padding-top:8px"><button class="back" data-b="lead/' + esc(l.id) + '">' + I.back + esc(l.name) + '</button>' + sumForm(l) + '</div></div><div class="foot"><button class="btn b1 wide" id="sv">שמירה ומעבר לליד הבא</button></div>';
+    f.dataset.k = r.v + r.id; if (same) f.firstChild.scrollTop = y;
+    $('[data-b]', f).onclick = function(){ var b = this.dataset.b; if (b) go(b); else go(F !== 'הכל' || Q ? 'all' : ''); };
+    if ($('#gs')) $('#gs').onclick = function(){ go('sum/' + l.id); };
+    bindCard(f, l); return;
+  }
+  var c = $('#cardbox'); if (!c) return;
+  if (!SEL) { var u = urgent()[0]; SEL = u ? u.l.id : (D.leads.length ? filtered().concat(D.leads)[0].id : ''); if (SEL) $$('tr[data-id]').forEach(function(t){ t.classList.toggle('on', t.dataset.id === SEL); }); }
+  var s = lead(SEL); if (!s) { c.innerHTML = '<div class="mut">בחירת ליד מהרשימה תציג כאן את הכרטיס שלו.</div>'; return; }
+  c.innerHTML = '<div class="ch"><div><h2>' + esc(s.name) + '</h2><div class="mut" style="margin-top:4px">' + head(s) + '</div></div>' + pill(s.status) + '</div>' + actions(s) + curve(s) + nowLine(s) + answersBox(s) + sumForm(s) + '<button class="btn b3 wide" id="sv">שמירה ומעבר לליד הבא</button>' + extra(s);
+  bindCard(c, s);
+}
+function bindCard(c, l){
+  var x = dr(l.id), re = function(){ var y = c.scrollTop; renderCard(); if (!isPhone()) c.scrollTop = y; };
+  $$('[data-o]', c).forEach(function(b){ b.onclick = function(){ var s = b.dataset.o; if (x.st === s) x.st = ''; else { x.st = s; x.custom = false; x.reason = ''; x.t = s === 'נקבעה פגישה' ? (l.meet > Date.now() ? l.meet : 0) : (['לקוח','לא רלוונטי'].indexOf(s) < 0 ? (s === 'אין מענה' ? times(s) : times(s).filter(function(t){ return dayDiff(t) > 0; }))[0] : 0); } re(); var n = $('[data-o="' + s + '"]'); if (n) n.focus({preventScroll:true}); }; });
+  if ($('[data-more]', c)) $('[data-more]', c).onclick = function(){ x.more = true; re(); };
+  $$('[data-t]', c).forEach(function(b){ b.onclick = function(){ x.t = +b.dataset.t; x.custom = false; re(); }; });
+  if ($('[data-cu]', c)) $('[data-cu]', c).onclick = function(){ x.custom = true; re(); $('#dt').focus({preventScroll:true}); };
+  $$('[data-r]', c).forEach(function(b){ b.onclick = function(){ x.reason = b.dataset.r; re(); }; });
+  if ($('#dt', c)) $('#dt', c).onchange = function(){ x.t = this.value ? new Date(this.value).getTime() : 0; };
+  if ($('#am', c)) $('#am', c).oninput = function(){ x.amount = this.value; };
+  if ($('#nt', c)) $('#nt', c).oninput = function(){ x.note = this.value; };
+  if ($('#sv', c)) $('#sv', c).onclick = function(){ saveSum(l, this); };
+  if ($('#xs', c)) $('#xs', c).onclick = function(){ saveExtra(l, this); };
+  if ($('#hd', c)) $('#hd', c).ontoggle = function(){ if (this.open) history(l.id); };
+}
+function history(id){
+  var e = $('#hl'); e.innerHTML = '<div class="hi mut">טוען...</div>';
+  call({action:'log', id:id}).then(function(j){ e = $('#hl'); if (!e || SEL !== id) return; if (!j.ok) throw 0;
+    e.innerHTML = j.log.length ? j.log.map(function(h){ return '<div class="hi"><span class="mut">' + esc(whenTxt(h.t)) + ', ' + esc(h.who) + '</span><br><b>' + esc(h.act) + '</b> ' + det(h.det) + '</div>'; }).join('') : '<div class="hi mut">עוד אין פעולות.</div>';
+  }).catch(function(){ if ($('#hl')) $('#hl').innerHTML = '<div class="hi err">לא הצלחנו לטעון. נסו שוב.</div>'; });
+}
+function put(l){ D.leads = D.leads.map(function(o){ return o.id === l.id ? l : o; }); }
+function send(b, l, btn, box, done){
+  var e = $(box), txt = btn.textContent; e.textContent = ''; btn.disabled = true; btn.textContent = 'שומר...'; SAVING = true;
+  var end = function(m){ SAVING = false; btn.disabled = false; btn.textContent = txt; if (m) { e.textContent = m; e.scrollIntoView({block:'nearest'}); } };
+  b.action = 'update'; b.id = l.id; b.upd = l.upd;
+  call(b).then(function(j){
+    if (j.ok) { end(); put(j.lead); done(); return; }
+    if (j.error === 'conflict') { put(j.lead); end(); renderMain(); renderCard(); var n = $(box); if (n) n.textContent = 'מישהו עדכן את הליד בינתיים. הפרטים כאן כבר מעודכנים, ומה שכתבת בסיכום נשמר. בדקו ושמרו שוב.'; return; }
+    if (j.error === 'key') { end(ERR.key); login('צריך להיכנס מחדש'); return; }
+    end(ERR[j.error] || ERR.server);
+  }).catch(function(){ end('אין חיבור. מה שכתבת עדיין כאן, נסו לשמור שוב.'); });
+}
+function saveSum(l, btn){
+  var x = dr(l.id), b = {}, e = $('#se'), note = x.note.trim();
+  if (!x.st && !note) { e.textContent = 'צריך לבחור מה יצא מהשיחה או לכתוב הערה'; return; }
+  if (x.st) {
+    b.status = x.st;
+    if (x.st === 'נקבעה פגישה') { if (!x.t) { e.textContent = ERR.meet; return; } b.meet = x.t; }
+    else if (x.st === 'לא רלוונטי') { if (!x.reason) { e.textContent = ERR.reason; return; } if (x.reason === 'אחר' && !note) { e.textContent = 'כתבו בהערות מה הסיבה'; return; } b.reason = x.reason; }
+    else if (x.st === 'לקוח') { if (x.amount !== '') b.amount = +x.amount; }
+    else { if (!x.t) { e.textContent = ERR.remind; return; } if (x.custom && x.t < Date.now()) { e.textContent = 'המועד לחזור כבר עבר'; return; } b.remind = x.t; }
+  }
+  if (note) b.note = note;
+  send(b, l, btn, '#se', function(){
+    delete DR[l.id]; var n = urgent().filter(function(u){ return u.l.id !== l.id; })[0]; toast('נשמר: ' + l.name);
+    if (isPhone()) { if (n) go('lead/' + n.l.id); else go(''); } else { if (n) SEL = n.l.id; renderMain(); renderCard(); $('.card').scrollTop = 0; }
+  });
+}
+function saveExtra(l, btn){ send({owner:$('#xo').value, pay:$('#xp').value, email:$('#xe').value, amount:+$('#xa').value || 0, tags:$('#xt').value}, l, btn, '#xr', function(){ toast('הפרטים נשמרו'); renderMain(); renderCard(); }); }
+
+KEY = store('msk'); if (KEY) { $('#root').innerHTML = '<div class="login"><div style="color:#fff">טוען לידים...</div></div>'; load(); } else login();
+</script>
+</body>
+</html>
