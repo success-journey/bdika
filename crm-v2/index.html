@@ -263,9 +263,15 @@ function waLink(l){
 function login(msg){
   D = null;
   $('#root').innerHTML = '<div class="login"><form id="lf"><img src="' + LOGO + '" alt="מסע להצלחה"><h1 style="font-size:24px;text-align:center">כניסה ללידים</h1>' +
-    '<label class="lab">קוד כניסה אישי<input class="in" id="k" type="password" autocomplete="current-password" dir="ltr"></label>' +
+    '<label class="lab">קוד כניסה אישי<input class="in" id="k" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" dir="ltr"></label>' +
+    '<label class="chk"><input type="checkbox" id="ks"> הצגת הקוד</label>' +
     '<label class="chk"><input type="checkbox" id="kp"> להישאר מחובר במכשיר הזה</label><div class="err" role="alert">' + esc(msg || '') + '</div><button class="btn b1 wide">כניסה</button></form></div>';
-  $('#lf').onsubmit = function(e){ e.preventDefault(); KEY = $('#k').value.trim(); if (!KEY) return; var keep = $('#kp').checked; $('#lf .btn').disabled = true; load('login', keep); };
+  $('#lf').onsubmit = function(e){ e.preventDefault(); 
+    var raw = $('#k').value.replace(/[^\x21-\x7e]/g, ''), er = $('#lf .err'); // העתקה מדף בעברית מוסיפה לפעמים תווים נסתרים
+    if (!raw) { er.textContent = 'צריך להזין קוד'; return; }
+    if (/^(CODE|HOOK|NOTIFY)_/i.test(raw)) { er.textContent = 'זה שם השדה. הקוד הוא הערך שכתוב לידו'; return; }
+    KEY = raw.toLowerCase(); if (KEY.length !== 12) { er.textContent = 'הקוד לא שלם או ארוך מדי. צריך להעתיק את כל הערך: 12 תווים, הוזנו ' + KEY.length; return; } er.textContent = ''; var keep = $('#kp').checked; $('#lf .btn').disabled = true; load('login', keep); };
+  $('#ks').onchange = function(){ $('#k').type = this.checked ? 'text' : 'password'; };
   $('#k').focus();
 }
 var ERR = {key:'קוד שגוי', locked:'יותר מדי ניסיונות. נסו שוב בעוד 10 דקות', busy:'יש עומס. נסו שוב בעוד דקה', server:'משהו השתבש בשרת. נסו שוב',
