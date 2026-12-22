@@ -124,6 +124,7 @@ details[open] summary::before{transform:rotate(-45deg)}
 details .form{padding-top:10px}
 .hi{padding:9px 0;border-bottom:1px solid var(--soft);font-size:14px;overflow-wrap:anywhere}.hi:last-child{border:0}
 
+.toast button{color:#fff;font-weight:800;text-decoration:underline;min-height:32px}
 .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;border-radius:var(--r);padding:12px 20px;font-weight:600;z-index:50;display:flex;align-items:center;gap:10px;box-shadow:0 8px 28px rgba(14,39,69,.3);max-width:calc(100vw - 40px)}
 .phone{display:none}
 
@@ -147,7 +148,16 @@ details .form{padding-top:10px}
 .fresh{font-size:13px;color:#a9b9ca;white-space:nowrap}
 @media (prefers-reduced-motion:reduce){.spin{animation-duration:2.4s}#prog i{animation-duration:3s}.sk{animation:none}.btn:active{transform:none}}
 
-@media (max-width:1180px){.card{flex-basis:390px}.top{gap:12px 16px;padding:10px 20px}.main{padding:20px}.nav button{padding:10px 12px}}
+/* במחשב הדף עצמו לא זז: רק הרשימה והכרטיס נגללים, כל אחד בנפרד */
+@media (min-width:961px){
+  .app{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+  .top,.off{flex:none}
+  .main{flex:1;min-height:0;width:100%;align-items:stretch;padding-block:0}
+  .col{overflow-y:auto;scrollbar-gutter:stable;padding:24px 4px 36px 10px;margin-inline-start:-4px}
+  .card{position:static;align-self:flex-start;margin-block:24px;max-height:calc(100% - 48px);scrollbar-gutter:stable}
+  .col,.card{overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#c5ced8 transparent}
+}
+@media (max-width:1180px){.card{flex-basis:390px}.top{gap:12px 16px;padding:10px 20px}.main{padding-inline:20px}.nav button{padding:10px 12px}}
 @media (max-width:960px){
   :root{--r:12px;--rs:8px}
   body{font-size:16px;background:#fff}
@@ -197,7 +207,7 @@ details .form{padding-top:10px}
 var API = 'https://script.google.com/macros/s/AKfycbyjlGnL5Aq8P4IFQKq3ljUjnKO1AxNcMzh8SvtOvGhfOmAJMgxdaucsZtS6NBRZf5tiNg/exec', LOGO = '../logo.webp';
 if (window.top !== window.self) { document.body.textContent = ''; throw new Error('framed'); }
 
-var KEY = '', D = null, Q = '', F = 'הכל', FS = '', FO = '', SEL = '', DR = {}, LOG = null, HIST = {}, ALLU = false, SAVING = false, LASTIN = 0;
+var KEY = '', D = null, Q = '', F = 'הכל', FS = '', FO = '', SEL = '', DR = {}, LOG = null, HIST = {}, ALLU = false, SAVING = 0;
 var $ = function(s, r){ return (r || document).querySelector(s); }, $$ = function(s, r){ return [].slice.call((r || document).querySelectorAll(s)); };
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
 function isPhone(){ return window.matchMedia('(max-width:960px)').matches; }
@@ -361,19 +371,34 @@ var OFF = false, AT = 0;
 function offline(on){
   OFF = on; var e = $('#ofl'); if (!e) return; e.hidden = !on; if (on) $('#oft').textContent = 'אין חיבור. מוצגים הנתונים מ-' + hm(new Date(AT)) + '.';
 }
-function fresh(){ if ($('#fr')) $('#fr').textContent = AT ? 'עודכן ' + hm(new Date(AT)) : ''; }
+function fresh(){ if ($('#fr')) $('#fr').textContent = UPD ? 'מתעדכן...' : AT ? 'עודכן ' + hm(new Date(AT)) : ''; }
+/* הנתונים האחרונים נשמרים במכשיר, באותו מקום ולאותו זמן כמו הכניסה, ונמחקים בהתנתקות. כך הדף נפתח מיד ומתעדכן ברקע */
+function saveLocal(){ try { var k = !!localStorage.getItem('msk'); store('msd', {keep:k, val:JSON.stringify({at:AT, D:D})}); } catch(e) {} }
+function readLocal(){ try { var c = JSON.parse(store('msd')); return c && c.D && c.D.leads && Date.now() - c.at < 7 * 864e5 ? c : null; } catch(e) { return null; } }
+function open1(act){
+  guard(); var hs = history.state;
+  if (hs && hs.s && act !== 'login') { F = hs.F; FS = hs.FS; FO = hs.FO; Q = hs.Q; SEL = lead(hs.SEL) ? hs.SEL : ''; }
+  render(); if (hs && hs.y) sc().scrollTop = hs.y; keepPos();
+}
+var MUT = 0, UPD = false;
 function load(act, keep, quiet){
+  var m = MUT; UPD = true; fresh();
   return call({action:act || 'list'}, quiet).then(function(j){
-    if (!j.ok) { if (j.error === 'key' || j.error === 'locked') { store('msk', null); login(act === 'login' || j.error === 'locked' ? ERR[j.error] : 'צריך להיכנס מחדש'); } else if (D) toast(ERR[j.error] || ERR.server); else login(ERR[j.error] || ERR.server); return; }
+    UPD = false; fresh();
+    if (!j.ok) { if (j.error === 'key' || j.error === 'locked') { store('msk', null); store('msd', null); login(act === 'login' || j.error === 'locked' ? ERR[j.error] : 'צריך להיכנס מחדש'); } else if (D) toast(ERR[j.error] || ERR.server); else login(ERR[j.error] || ERR.server); return; }
     if (act === 'login') store('msk', {keep:keep, val:KEY});
-    var first = !D; D = j; AT = Date.now(); offline(false); cnt({u:urgent().length, l:D.leads.filter(function(l){ return !l.arch; }).length}); if (first || act === 'login') { guard(); var hs = history.state; if (hs && hs.s && first && act !== 'login') { F = hs.F; FS = hs.FS; FO = hs.FO; Q = hs.Q; SEL = lead(hs.SEL) ? hs.SEL : ''; } render(); if (hs && hs.y) window.scrollTo(0, hs.y); keepPos(); } else soft(); fresh();
-  }).catch(function(e){ console.warn(e); if (D) offline(true); else login('אין חיבור לשרת. נסו שוב'); });
+    if (D && act !== 'login' && (SAVING || m !== MUT)) return; // נשמר משהו בזמן שחיכינו: התשובה הזאת כבר ישנה
+    var first = !D, same = D && JSON.stringify([D.leads, D.sources]) === JSON.stringify([j.leads, j.sources]);
+    D = j; AT = Date.now(); offline(false); saveLocal(); cnt({u:urgent().length, l:D.leads.filter(function(l){ return !l.arch; }).length});
+    if (first || act === 'login') open1(act); else soft(same);
+    fresh(); if (first && !quiet) setTimeout(getLog, 400);
+  }).catch(function(e){ UPD = false; fresh(); console.warn(e); if (D) offline(true); else login('אין חיבור לשרת. נסו שוב'); });
 }
 /* רענון שקט: לא נוגעים בכרטיס שיש בו משהו שלא נשמר או שכותבים בו */
-function soft(){
+function soft(same){
   if (SEL && !lead(SEL)) SEL = '';
   var a = document.activeElement, typing = a && /INPUT|TEXTAREA|SELECT/.test(a.tagName);
-  renderMain(); if (!typing && !dirty(SEL) && !$('.cardbox details[open]')) renderCard();
+  renderMain(); if (!same && !typing && !dirty(SEL) && !$('.cardbox details[open]')) renderCard();
 }
 setInterval(function(){ if (D && !document.hidden && !SAVING) load('', false, true); }, 60000);
 document.addEventListener('visibilitychange', function(){ if (!document.hidden && D && !SAVING) load('', false, true); });
@@ -383,14 +408,15 @@ function route(){ var h = decodeURIComponent(location.hash.slice(1)).split('/');
 /* כל מקום שהיינו בו נשמר: מסך, ליד, סינון, חיפוש וגלילה. חזור מחזיר לשם, ולא יוצא מהמערכת */
 history.scrollRestoration = 'manual';
 var N = 0;
-function snap(){ return {s:1, n:N, F:F, FS:FS, FO:FO, Q:Q, SEL:SEL, y:Math.round(window.scrollY)}; }
+function sc(){ return !isPhone() && $('#col') || document.scrollingElement; } // מי נגלל: הרשימה במחשב, הדף בטלפון
+function snap(){ return {s:1, n:N, F:F, FS:FS, FO:FO, Q:Q, SEL:SEL, y:Math.round(sc().scrollTop)}; }
 function keepPos(){ if (D && history.state && history.state.s) history.replaceState(snap(), ''); }
 function go(h, o){
   o = o || {}; keepPos();
   if (o.sel !== undefined) SEL = o.sel;
   if (o.set) o.set();
   if (o.replace) history.replaceState(snap(), '', '#' + h); else { N++; history.pushState(snap(), '', '#' + h); }
-  show(); if (!o.stay) window.scrollTo(0, 0); keepPos();
+  show(); if (!o.stay) sc().scrollTop = 0; keepPos();
 }
 function show(){ // מחליפים ליד במחשב: לא בונים את כל הדף מחדש
   var r = route(), ph = isPhone(), leads = ['sources','log'].indexOf(r.v) < 0;
@@ -409,9 +435,9 @@ window.addEventListener('popstate', function(e){
   if (!D) return; var t = e.state || {};
   if (t.g) { toast('זה המסך הראשון. חזרה נוספת תצא מהמערכת'); SEL = SEL && lead(SEL) ? SEL : ''; show(); return; }
   if (t.s) { N = t.n; F = t.F; FS = t.FS; FO = t.FO; Q = t.Q; SEL = lead(t.SEL) ? t.SEL : ''; }
-  show(); window.scrollTo(0, t.y || 0); if (!t.s) { N++; history.replaceState(snap(), ''); }
+  show(); sc().scrollTop = t.y || 0; if (!t.s) { N++; history.replaceState(snap(), ''); }
 });
-window.addEventListener('scroll', function(){ clearTimeout(keepPos.t); keepPos.t = setTimeout(keepPos, 150); }, {passive:true});
+document.addEventListener('scroll', function(){ clearTimeout(keepPos.t); keepPos.t = setTimeout(keepPos, 150); }, {passive:true, capture:true});
 var mq = window.matchMedia('(max-width:960px)'); mq.addEventListener('change', function(){ if (D) render(); });
 function openLead(id){ if (isPhone()) go('lead/' + id, {sel:id}); else if (id !== SEL || ['sources','log'].indexOf(route().v) >= 0) go('lead/' + id, {sel:id, stay:true}); else $('#cardbox').scrollTop = 0; }
 
@@ -437,7 +463,7 @@ function render(){
   $('#mb').onclick = function(e){ e.stopPropagation(); var m = $('#mn'); m.hidden = !m.hidden; this.setAttribute('aria-expanded', !m.hidden); };
   $('#rf').onclick = function(){ load().then(function(){ if (!OFF) toast('מעודכן'); }); };
   $('#ofb').onclick = function(){ var stop = work(this, 'מתחברים'); load().then(stop, stop); }; fresh(); if (OFF) offline(true);
-  $('#lo').onclick = function(){ store('msk', null); KEY = ''; DR = {}; HIST = {}; LOG = null; Q = ''; SEL = ''; F = 'הכל'; FS = ''; FO = ''; N = 0; D = null; history.replaceState({g:1}, '', '#'); login(); };
+  $('#lo').onclick = function(){ store('msk', null); store('msd', null); KEY = ''; DR = {}; HIST = {}; LOG = null; Q = ''; SEL = ''; F = 'הכל'; FS = ''; FO = ''; N = 0; D = null; history.replaceState({g:1}, '', '#'); login(); };
   if ($('#q')) $('#q').oninput = function(){ Q = this.value; if (!isPhone() && tab !== 'leads') { go(''); $('#q').value = Q; $('#q').focus(); $('#q').setSelectionRange(Q.length, Q.length); } else renderMain(); };
   renderMain(); renderCard();
 }
@@ -452,10 +478,11 @@ function renderMain(){
   else {
     var keep = $('#cardbox');
     if (!keep) { m.innerHTML = '<div class="col" id="col"></div><aside class="card cardbox" id="cardbox" aria-label="כרטיס ליד"></aside>'; }
-    $('#col').innerHTML = viewDesk(); bindMain($('#col')); return;
+    var yy = $('#col').scrollTop; $('#col').innerHTML = viewDesk(); $('#col').scrollTop = yy; bindMain($('#col')); return;
   }
   var pl = $('.pills', m), sx = pl ? pl.scrollLeft : 0;
-  m.innerHTML = '<div class="col">' + h + '</div>'; if ($('.pills', m)) $('.pills', m).scrollLeft = sx; bindMain(m);
+  var old = $('#col'), y = old && old.dataset.k === r.v ? old.scrollTop : 0;
+  m.innerHTML = '<div class="col" id="col" data-k="' + r.v + '">' + h + '</div>'; if (y) $('#col').scrollTop = y; if ($('.pills', m)) $('.pills', m).scrollLeft = sx; bindMain(m);
 }
 function bindMain(m){
   $$('[data-id]', m).forEach(function(b){ b.onclick = function(e){ if (e.target.closest('a')) return; var id = b.dataset.id; if (isPhone() && b.dataset.sum) go('sum/' + id); else openLead(id); }; });
@@ -501,9 +528,13 @@ function viewSources(){
     ks.map(function(k){ var b = by[k]; return '<tr><td>' + esc(k) + '</td><td>' + (b.v || '-') + '</td><td>' + b.l + '</td><td>' + b.m + '</td><td>' + b.c + '</td></tr>'; }).join('') + '</tbody></table></div>' : '<div class="empty">עוד אין נתונים.</div>') + '</section>';
 }
 function det(s){ return esc(s).replace(/https:\/\/[^\s<]+/g, function(u){ return '<a href="' + u + '" target="_blank" rel="noopener noreferrer">האזנה</a>'; }).replace(/הקלטה: <a/g, '<a'); }
+function getLog(){
+  if (!D || LOG && LOG.busy) return; LOG = {at:Date.now(), busy:true, list:LOG && LOG.list};
+  call({action:'log'}, true).then(function(j){ var was = LOG && LOG.list; LOG = {at:Date.now(), list:j.ok ? j.log : was || []}; if (D && route().v === 'log' && JSON.stringify(was) !== JSON.stringify(LOG.list)) renderMain(); }).catch(function(){ LOG = LOG && LOG.list ? {at:0, list:LOG.list} : null; if (route().v === 'log') toast('אין חיבור. נסו שוב'); });
+}
 function viewLog(){
   
-  if (!LOG || Date.now() - LOG.at > 30000) { if (!LOG || !LOG.busy) { LOG = {at:Date.now(), busy:true, list:LOG && LOG.list}; call({action:'log'}).then(function(j){ LOG = {at:Date.now(), list:j.ok ? j.log : []}; if (route().v === 'log') renderMain(); }).catch(function(){ LOG = null; toast('אין חיבור. נסו שוב'); }); } }
+  if (!LOG || Date.now() - LOG.at > 30000) getLog();
   var L = LOG && LOG.list; if ($('#sub')) $('#sub').innerHTML = L ? '200 הפעולות האחרונות' : LOADING;
   return '<section class="sec"><div class="hd desk"><h1>יומן פעולות</h1>' + (L ? '<span class="mut">200 הפעולות האחרונות</span>' : LOADING) + '</div>' + (!L ? skLog() : !L.length ? '<div class="empty">עוד אין פעולות.</div>' :
     isPhone() ? '<div class="soon">' + L.map(function(x){ return '<div class="hi"><div class="mut">' + esc(whenTxt(x.t)) + ', ' + esc(x.who) + '</div><b>' + esc(x.act) + (x.name ? ', ' + esc(x.name) : '') + '</b><div>' + det(x.det) + '</div></div>'; }).join('') + '</div>' :
@@ -578,6 +609,7 @@ function renderCard(){
   bindCard(c, s);
 }
 function bindCard(c, l){
+  if (l.pending) $$('#sv,#xs', c).forEach(function(b){ work(b, 'שומרים'); });
   var x = dr(l.id), re = function(){ var y = c.scrollTop; renderCard(); if (!isPhone()) c.scrollTop = y; };
   $$('[data-o]', c).forEach(function(b){ b.onclick = function(){ var s = b.dataset.o; if (x.st === s) x.st = ''; else { x.st = s; x.custom = false; x.reason = ''; x.t = s === 'נקבעה פגישה' ? (l.meet > Date.now() ? l.meet : 0) : (['לקוח','לא רלוונטי'].indexOf(s) < 0 ? (s === 'אין מענה' ? times(s) : times(s).filter(function(t){ return dayDiff(t) > 0; }))[0] : 0); } re(); var n = $('[data-o="' + s + '"]'); if (n) n.focus({preventScroll:true}); }; });
   if ($('[data-more]', c)) $('[data-more]', c).onclick = function(){ x.more = true; re(); };
@@ -599,11 +631,11 @@ function leadLog(id){
 }
 function put(l){ D.leads = D.leads.map(function(o){ return o.id === l.id ? l : o; }); }
 function send(b, l, btn, box, done){
-  var e = $(box), stop = work(btn, 'שומרים'); e.textContent = ''; SAVING = true;
-  var end = function(m){ SAVING = false; stop(); if (m) { e.textContent = m; e.scrollIntoView({block:'nearest'}); } };
+  var e = $(box), stop = work(btn, 'שומרים'); e.textContent = ''; SAVING++; MUT++;
+  var end = function(m){ SAVING--; MUT++; stop(); if (m) { e.textContent = m; e.scrollIntoView({block:'nearest'}); } };
   b.action = 'update'; b.id = l.id; b.upd = l.upd;
   call(b).then(function(j){
-    if (j.ok) { end(); put(j.lead); done(); return; }
+    if (j.ok) { end(); put(j.lead); saveLocal(); done(); return; }
     if (j.error === 'conflict') { put(j.lead); end(); renderMain(); renderCard(); var n = $(box); if (n) n.textContent = 'מישהו עדכן את הליד בינתיים. הפרטים כאן כבר מעודכנים, ומה שכתבת בסיכום נשמר. בדקו ושמרו שוב.'; return; }
     if (j.error === 'key') { end(ERR.key); login('צריך להיכנס מחדש'); return; }
     end(ERR[j.error] || ERR.server);
@@ -620,14 +652,46 @@ function saveSum(l, btn){
     else { if (!x.t) { e.textContent = ERR.remind; return; } if (x.custom && x.t < Date.now()) { e.textContent = 'המועד לחזור כבר עבר'; return; } b.remind = x.t; }
   }
   if (note) b.note = note;
-  send(b, l, btn, '#se', function(){
-    delete DR[l.id]; var n = urgent().filter(function(u){ return u.l.id !== l.id; })[0]; toast('נשמר: ' + l.name);
-    if (isPhone()) go(n ? 'lead/' + n.l.id : '', {replace:true, sel:n ? n.l.id : ''}); else go(n ? 'lead/' + n.l.id : '', {replace:true, stay:true, sel:n ? n.l.id : l.id});
-  });
+  return saveBg(l, b, x);
 }
+/* לא מחכים לשרת: עוברים מיד לליד הבא, והשמירה רצה ברקע. אם נכשלה, הליד חוזר למצבו, הסיכום נשאר, ומופיעה הודעה */
+function guess(l, b){
+  var o = Object.assign({}, l, {pending:true}), st = b.status, d = new Date();
+  if (st) { o.status = st; o.arch = st === 'לא רלוונטי'; o.meet = b.meet || l.meet; o.remind = b.remind || 0; o.tries = st === 'אין מענה' ? l.tries + 1 : 0;
+    o.next = {'אין מענה':'ניסיון ' + (l.tries + 2), 'נקבעה פגישה':'פגישה', 'לקוח':'תחילת ליווי', 'לא רלוונטי':'', 'היה בפגישה':'פולואפ אחרי פגישה', 'ממתין להחלטה':'פולואפ להחלטה'}[st]; if (o.next === undefined) o.next = 'פולואפ'; }
+  if (b.amount !== undefined) o.amount = b.amount;
+  if (b.note) o.note = (l.note ? l.note + '\n' : '') + p2(d.getDate()) + '.' + p2(d.getMonth() + 1) + ' ' + D.user + ': ' + b.note;
+  return o;
+}
+function saveBg(l, b, x){
+  var draft = Object.assign({}, x); b.action = 'update'; b.id = l.id; b.upd = l.upd; SAVING++; MUT++;
+  put(guess(l, b)); delete DR[l.id]; toast('שומרים: ' + l.name);
+  var n = urgent().filter(function(u){ return u.l.id !== l.id; })[0];
+  if (isPhone()) go(n ? 'lead/' + n.l.id : '', {replace:true, sel:n ? n.l.id : ''}); else go(n ? 'lead/' + n.l.id : '', {replace:true, stay:true, sel:n ? n.l.id : l.id});
+  var fail = function(back, msg){
+    put(back); DR[l.id] = draft; repaint(l.id);
+    var t = $('#toast'); t.innerHTML = '<span>' + esc(l.name) + ' לא נשמר. ' + esc(msg) + '</span><button id="tb">פתיחה</button>'; t.hidden = false; clearTimeout(toast.t);
+    $('#tb').onclick = function(){ t.hidden = true; go((isPhone() ? 'sum/' : 'lead/') + l.id, {sel:l.id}); var e = $('#se'); if (e) e.textContent = msg + ' מה שכתבת עדיין כאן.'; };
+  };
+  call(b).then(function(j){
+    SAVING--; MUT++;
+    if (j.ok) { put(j.lead); saveLocal(); repaint(l.id); toast('נשמר: ' + l.name); LOG = LOG && {at:0, list:LOG.list}; return; }
+    if (j.error === 'key') { put(l); login('צריך להיכנס מחדש'); return; }
+    if (j.error === 'conflict') fail(j.lead, 'מישהו עדכן את הליד בינתיים, בדקו ושמרו שוב.'); else fail(l, (ERR[j.error] || ERR.server) + '.');
+  }).catch(function(){ SAVING--; MUT++; fail(l, 'אין חיבור.'); });
+}
+function repaint(id){ // מעדכנים רק מה שצריך, בלי לגעת בכרטיס שעובדים עליו
+  renderMain(); var a = document.activeElement, typing = a && /INPUT|TEXTAREA|SELECT/.test(a.tagName);
+  if (SEL === id && !typing) { var c = $('#cardbox'), y = c ? c.scrollTop : 0; renderCard(); if (c) c.scrollTop = y; }
+}
+window.addEventListener('beforeunload', function(e){ if (SAVING) e.preventDefault(); });
 function saveExtra(l, btn){ send({owner:$('#xo').value, pay:$('#xp').value, email:$('#xe').value, amount:+$('#xa').value || 0, tags:$('#xt').value}, l, btn, '#xr', function(){ toast('הפרטים נשמרו'); renderMain(); renderCard(); }); }
 
-KEY = store('msk'); if (KEY) { skeleton(); load(); } else login();
+KEY = store('msk'); if (KEY) {
+  var saved = readLocal();
+  if (saved) { D = saved.D; AT = saved.at; open1(); load('', false, true); setTimeout(getLog, 1500); }
+  else { skeleton(); load(); }
+} else login();
 </script>
 </body>
 </html>
