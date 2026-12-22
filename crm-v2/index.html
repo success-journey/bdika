@@ -96,6 +96,24 @@ th:first-child,td:first-child{text-align:right;padding-inline-start:18px}
 .late{color:var(--red);font-weight:600}
 td.long{text-align:right;white-space:pre-line;overflow-wrap:anywhere;min-width:220px}
 
+/* סיכום חודשי */
+.mon h2{font-size:20px;margin-top:14px}
+.mhd{align-items:center;gap:8px 20px}.mhd .pr{min-height:40px;font-size:15px;margin-inline-start:auto}
+.mbar{display:flex;align-items:center;gap:6px;color:var(--navy);font-size:17px}.mbar>b{min-width:116px;text-align:center}
+.mb{width:40px;height:40px;border-radius:var(--r);display:flex;align-items:center;justify-content:center;background:#fff;box-shadow:inset 0 0 0 1px #cfd7e0}.mb:disabled{opacity:.4}
+.ar{width:9px;height:9px;border:solid var(--navy);border-width:2px 2px 0 0}.ar.p{transform:rotate(45deg)}.ar.n{transform:rotate(-135deg)}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.tile{background:#fff;border-radius:calc(var(--r) + 12px);padding:16px;text-align:center;box-shadow:0 1px 2px rgba(14,39,69,.08);display:flex;flex-direction:column}.tile b{font-size:30px;font-weight:800;color:var(--navy);line-height:1.35}.tile span{color:var(--muted)}.tile small{color:var(--teal-d);font-weight:600}
+.fun{background:#fff;border-radius:calc(var(--r) + 12px);padding:16px 18px;display:flex;flex-direction:column;gap:12px;box-shadow:0 1px 2px rgba(14,39,69,.08)}
+.fr{display:grid;grid-template-columns:130px 1fr 40px 150px;align-items:center;gap:12px}.fr b{font-size:18px;color:var(--navy);text-align:center}.ft{font-weight:600}.fp{color:var(--muted);font-size:14px}
+.fb{height:22px;border-radius:var(--rs);background:var(--soft);overflow:hidden;display:block}.fb i{display:block;height:100%;background:var(--teal);border-radius:var(--rs)}
+.fr:last-child .fb i{background:var(--gold)}
+.nt{margin:0;color:var(--muted);font-size:14px}
+.tot td{font-weight:800;color:var(--navy);background:var(--bg)}
+.mtwo{display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:12px 24px}.mtwo>div{display:flex;flex-direction:column;gap:12px;min-width:0}
+@page{margin:14mm}
+@media print{body{background:#fff}.mon h1.desk{display:block!important}.mhd{justify-content:flex-start!important}.top,.off,.bot,#toast,#prog,.pr,.mb,#full{display:none!important}.app,.main,.col{display:block!important;height:auto!important;overflow:visible!important;padding:0!important}.tile,.fun,.tw{box-shadow:none!important;border:1px solid var(--line)}.fb,.fb i,.tot td,.st{-webkit-print-color-adjust:exact;print-color-adjust:exact}.mon h2{break-after:avoid}.tw,.fun,.tiles{break-inside:avoid}}
+
 /* כרטיס */
 .card{--p:20px;flex:0 0 440px;background:#fff;border-radius:calc(var(--r) + var(--p));padding:var(--p);display:flex;flex-direction:column;gap:22px;box-shadow:0 8px 28px rgba(14,39,69,.10);position:sticky;top:16px;max-height:calc(100vh - 32px);overflow-y:auto}
 .ch{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
@@ -201,7 +219,10 @@ details .form{padding-top:10px}
   .foot .btn{min-height:54px;font-size:18px}
   .toast{bottom:96px;width:max-content}
   .plist .qa{flex-direction:column;gap:0;padding:10px 0;border-bottom:1px solid var(--soft)}.plist .qa:last-of-type{border:0}.plist .box{background:none;padding:0;gap:0}.plist .qa span:first-child{flex:none}
-  .src td,.src th{padding:10px 6px;font-size:14px}
+  .src td,.src th{padding:10px 6px;font-size:14px}.dsk{display:none}
+  .tiles{grid-template-columns:1fr 1fr}.mhd{justify-content:center}.mhd .ld{display:none}.mb{width:46px;height:46px}
+  .fr{grid-template-columns:1fr 40px;gap:4px 12px}.fr .ft{order:1}.fr b{order:2}.fr .fb{order:3;grid-column:1/-1}.fr .fp{order:4;grid-column:1/-1;font-size:13px}.fr .fp:empty{display:none}
+  .mtwo{grid-template-columns:1fr}
 }
 @media (max-width:360px){.two{grid-template-columns:1fr}}
 </style>
@@ -249,21 +270,21 @@ function skCard(){
   return '<div class="ch"><div style="flex:1">' + sk('45%', 'h') + '<div style="height:10px"></div>' + sk('60%') + '</div>' + sk('64px', 'p') + '</div><div class="two">' + sk('100%', 'b') + sk('100%', 'b') + '</div>' + sk('100%', 'cv') + '<div class="box">' + sk('40%') + rep(4, qa) + '</div><div class="outs">' + rep(4, sk('100%', 'b')) + '</div>';
 }
 function skeleton(){
-  var r = route(), ph = isPhone(), c = cnt(), v = r.v, leads = v !== 'sources' && v !== 'log', full = ph && (v === 'lead' || v === 'sum'), h = '';
-  var T = {urgent:'לטיפול מיידי', all:'כל הלידים', sources:'מקורות', log:'יומן פעולות'}, ttl = T[v] || 'לידים';
+  var r = route(), ph = isPhone(), c = cnt(), v = r.v, leads = v !== 'month' && v !== 'log', full = ph && (v === 'lead' || v === 'sum'), h = '';
+  var T = {urgent:'לטיפול מיידי', all:'כל הלידים', month:'סיכום חודשי', log:'יומן פעולות'}, ttl = T[v] || 'לידים';
   var nav = function(g, t, on){ return '<button data-go="' + g + '"' + (on ? ' aria-current="page"' : '') + '>' + t + '</button>'; };
   var uc = '<div class="uc"><div class="r"><div class="skc" style="flex:1">' + sk('45%') + '</div></div><div class="skc t">' + sk('60%') + sk('45%', 's') + '</div>' + sk('100%', 'b') + '</div>';
   var row = '<div class="row"><div class="skc t" style="flex:1;gap:9px">' + sk('30%', 's') + sk('55%') + sk('45%', 's') + '</div>' + sk('52px', 'c') + '</div>', pills = '<div class="pills">' + rep(ph ? 4 : c.p || 7, sk('104px', 'pl')) + '</div>';
   var hd = function(t, tag){ return '<div class="hd desk"><' + tag + '>' + t + '</' + tag + '>' + LOADING + '</div>'; };
   var nu = c.u === undefined ? 3 : Math.min(c.u, 6), nl = c.l === undefined ? 5 : Math.min(c.l, 12);
-  if (v === 'sources') h = '<section class="sec">' + hd(ttl, 'h1') + skTable(['מקור','כניסות','לידים','פגישות','לקוחות'], c.s || 4) + '</section>';
+  if (v === 'month') h = '<section class="sec mon"><div class="hd mhd"><h1 class="desk">סיכום חודשי</h1><div class="mbar"><span class="mb"></span><b>' + ymTxt(history.state && history.state.YM || ymNow()) + '</b><span class="mb"></span></div>' + LOADING + '</div>' + skMonth() + '</section>';
   else if (v === 'log') h = '<section class="sec">' + hd(ttl, 'h1') + skLog() + '</section>';
   else if (ph && v === 'all') h = pills + '<div class="list">' + rep(nl || 1, row) + '</div>';
   else if (ph) h = '<div class="list">' + (nu ? uc + rep(nu - 1, row) : '<div class="empty">' + sk('50%') + '</div>') + '</div>';
   else h = '<section class="sec">' + hd('לטיפול מיידי', 'h1') + (nu ? '<div class="cards">' + rep(nu, uc) + '</div>' : '<div class="empty">' + sk('40%') + '</div>') + '</section><section class="sec"><div class="hd"><h2>כל הלידים</h2></div>' + pills + skTable(['ליד','סטטוס','מתי להתחיל','מקור','אחראי','הצעד הבא'], nl || 1, true) + '</section>';
-  $('#root').innerHTML = '<div class="app" aria-busy="true"><header class="top"><span class="hm"><img class="logo" src="' + LOGO + '" alt="מסע להצלחה"></span><nav class="nav desk" aria-label="ראשי">' + nav('', 'לידים', leads) + nav('sources', 'מקורות', v === 'sources') + nav('log', 'יומן פעולות', v === 'log') + '</nav>' +
+  $('#root').innerHTML = '<div class="app" aria-busy="true"><header class="top"><span class="hm"><img class="logo" src="' + LOGO + '" alt="מסע להצלחה"></span><nav class="nav desk" aria-label="ראשי">' + nav('', 'לידים', leads) + nav('month', 'סיכום חודשי', v === 'month') + nav('log', 'יומן פעולות', v === 'log') + '</nav>' +
     (!ph || v === 'all' ? '<div class="search"' + (ph ? ' style="order:3"' : '') + '><div style="height:' + (ph ? 46 : 42) + 'px"></div></div>' : '') + '<div class="me"><button tabindex="-1"><span class="av" style="opacity:.35"></span></button></div>' + (ph ? '<div class="ttl"><h1>' + ttl + '</h1><div>' + LOADING + '</div></div>' : '') + '</header>' +
-    '<main class="main"><div class="col">' + h + '</div>' + (!ph && leads ? '<aside class="card">' + skCard() + '</aside>' : '') + '</main>' + (ph ? '<nav class="bot" aria-label="ראשי">' + nav('', 'לטיפול', v === 'urgent') + nav('all', 'כל הלידים', v === 'all') + nav('sources', 'מקורות', v === 'sources') + '</nav>' : '') + '</div>' +
+    '<main class="main"><div class="col">' + h + '</div>' + (!ph && leads ? '<aside class="card">' + skCard() + '</aside>' : '') + '</main>' + (ph ? '<nav class="bot" aria-label="ראשי">' + nav('', 'לטיפול', v === 'urgent') + nav('all', 'כל הלידים', v === 'all') + nav('month', 'סיכום', v === 'month') + '</nav>' : '') + '</div>' +
     (full && v === 'lead' ? '<div class="full"><div class="head"><div class="bar"><span class="back">' + LOADING + '</span></div><div>' + sk('50%', 'h k') + '<div style="height:8px"></div>' + sk('70%', 'k') + '</div>' + sk('100%', 'cv k') + '</div><div class="body"><div class="two">' + sk('100%', 'b') + sk('100%', 'b') + '</div>' + rep(5, '<div class="skc t">' + sk('35%', 's') + sk('65%') + '</div>') + '</div></div><div class="foot">' + sk('100%', 'b') + '</div>' : '') +
     (full && v === 'sum' ? '<div class="full"><div class="body" style="padding-top:8px"><span class="back">' + LOADING + '</span>' + sk('35%') + '<div class="outs">' + rep(4, sk('100%', 'o')) + '</div>' + sk('25%') + sk('100%', 'ta') + '</div></div><div class="foot">' + sk('100%', 'b') + '</div>' : '');
   $$('[data-go]').forEach(function(b){ b.onclick = function(){ history.replaceState(null, '', '#' + b.dataset.go); skeleton(); }; });
@@ -290,7 +311,7 @@ function pill(s){ var c = ST[s] || ST['חדש']; return '<span class="st" style=
 function srcName(c){
   var s = D.sources[c]; if (s) return s.name.replace(/^שותף: /, '');
   if (/^MAPA-/i.test(c)) { var k = c.slice(5), m = D.sources[k]; return m ? m.name.replace(/^שותף: /, '') : 'השאלון'; }
-  return c || 'ישיר';
+  return !c || c === 'ישיר' ? 'אתר הבדיקה' : c;
 }
 var LBL = {'סוף החודש':'כשנכנסת משכורת','מה הכי מתאר':'במשפט אחד','בעוד שנה':'המטרה לשנה','מתי רוצים שינוי':'מתי להתחיל','מה גורם לרצות לשנות':'למה עכשיו','סגנון':'הסגנון שיצא','מה חשוב עכשיו':'מה חשוב להם','במינוס':'כמה זמן במינוס','תיקון רכב 3,500':'תיקון של 3,500 ₪'};
 var FIRST = ['כשנכנסת משכורת','במשפט אחד','למה עכשיו','מה חשוב להם','המטרה לשנה','מתי להתחיל'];
@@ -418,11 +439,11 @@ function offline(on){
 }
 function fresh(){ if ($('#fr')) $('#fr').textContent = UPD ? 'מתעדכן...' : AT ? 'עודכן ' + hm(new Date(AT)) : ''; }
 /* הנתונים האחרונים נשמרים במכשיר, באותו מקום ולאותו זמן כמו הכניסה, ונמחקים בהתנתקות. כך הדף נפתח מיד ומתעדכן ברקע */
-function saveLocal(){ try { var k = !!localStorage.getItem('msk'); store('msd', {keep:k, val:JSON.stringify({at:AT, D:D})}); } catch(e) {} }
+function saveLocal(){ try { var k = !!localStorage.getItem('msk'); store('msd', {keep:k, val:JSON.stringify({at:AT, D:D, M:MON[ymNow()]})}); } catch(e) {} }
 function readLocal(){ try { var c = JSON.parse(store('msd')); return c && c.D && c.D.leads && Date.now() - c.at < 7 * 864e5 ? c : null; } catch(e) { return null; } }
 function open1(act){
   guard(); var hs = history.state;
-  if (hs && hs.s && act !== 'login') { F = hs.F; FS = hs.FS; FO = hs.FO; Q = hs.Q; SEL = lead(hs.SEL) ? hs.SEL : ''; }
+  if (hs && hs.s && act !== 'login') { F = hs.F; FS = hs.FS; FO = hs.FO; Q = hs.Q; YM = hs.YM || YM; SEL = lead(hs.SEL) ? hs.SEL : ''; }
   render(); if (hs && hs.y) sc().scrollTop = hs.y; keepPos();
 }
 var MUT = 0, UPD = false;
@@ -436,7 +457,7 @@ function load(act, keep, quiet){
     var first = !D, same = D && JSON.stringify([D.leads, D.sources, D.calls]) === JSON.stringify([j.leads, j.sources, j.calls]);
     D = j; AT = Date.now(); offline(false); saveLocal(); cnt({u:urgent().length, l:D.leads.filter(function(l){ return !l.arch; }).length});
     if (first || act === 'login') open1(act); else soft(same);
-    fresh(); if (first && !quiet) setTimeout(getLog, 400);
+    fresh(); if (first && !quiet) setTimeout(function(){ getLog(); getMonth(ymNow()); }, 400);
   }).catch(function(e){ UPD = false; fresh(); console.warn(e); if (D) offline(true); else login('אין חיבור לשרת. נסו שוב'); });
 }
 /* רענון שקט: לא נוגעים בכרטיס שיש בו משהו שלא נשמר או שכותבים בו */
@@ -449,12 +470,12 @@ setInterval(function(){ if (D && !document.hidden && !SAVING) load('', false, tr
 document.addEventListener('visibilitychange', function(){ if (!document.hidden && D && !SAVING) load('', false, true); });
 
 /* ---- ניווט ---- */
-function route(){ var h = decodeURIComponent(location.hash.slice(1)).split('/'); return {v: ['all','sources','log','lead','sum'].indexOf(h[0]) >= 0 ? h[0] : 'urgent', id: h[1] || ''}; }
+function route(){ var h = decodeURIComponent(location.hash.slice(1)).split('/'); if (h[0] === 'sources') h[0] = 'month'; return {v: ['all','month','log','lead','sum'].indexOf(h[0]) >= 0 ? h[0] : 'urgent', id: h[1] || ''}; }
 /* כל מקום שהיינו בו נשמר: מסך, ליד, סינון, חיפוש וגלילה. חזור מחזיר לשם, ולא יוצא מהמערכת */
 history.scrollRestoration = 'manual';
 var N = 0;
 function sc(){ return !isPhone() && $('#col') || document.scrollingElement; } // מי נגלל: הרשימה במחשב, הדף בטלפון
-function snap(){ return {s:1, n:N, F:F, FS:FS, FO:FO, Q:Q, SEL:SEL, y:Math.round(sc().scrollTop)}; }
+function snap(){ return {s:1, n:N, F:F, FS:FS, FO:FO, Q:Q, SEL:SEL, YM:YM, y:Math.round(sc().scrollTop)}; }
 function keepPos(){ if (D && history.state && history.state.s) history.replaceState(snap(), ''); }
 function go(h, o){
   o = o || {}; keepPos();
@@ -464,7 +485,7 @@ function go(h, o){
   show(); if (!o.stay) sc().scrollTop = 0; keepPos();
 }
 function show(){ // מחליפים ליד במחשב: לא בונים את כל הדף מחדש
-  var r = route(), ph = isPhone(), leads = ['sources','log'].indexOf(r.v) < 0;
+  var r = route(), ph = isPhone(), leads = ['month','log'].indexOf(r.v) < 0;
   if (!ph && leads && $('#cardbox') && $('.nav [aria-current]').dataset.go === '') { if (r.id && lead(r.id)) SEL = r.id; renderMain(); renderCard(); $('#cardbox').scrollTop = 0; if ($('#q') && $('#q').value !== Q) $('#q').value = Q; }
   else render();
 }
@@ -479,12 +500,12 @@ function rearm(){ if (D && history.state && history.state.g) { N = 0; history.pu
 window.addEventListener('popstate', function(e){
   if (!D) return; var t = e.state || {};
   if (t.g) { toast('זה המסך הראשון. חזרה נוספת תצא מהמערכת'); SEL = SEL && lead(SEL) ? SEL : ''; show(); return; }
-  if (t.s) { N = t.n; F = t.F; FS = t.FS; FO = t.FO; Q = t.Q; SEL = lead(t.SEL) ? t.SEL : ''; }
+  if (t.s) { N = t.n; F = t.F; FS = t.FS; FO = t.FO; Q = t.Q; YM = t.YM || YM; SEL = lead(t.SEL) ? t.SEL : ''; }
   show(); sc().scrollTop = t.y || 0; if (!t.s) { N++; history.replaceState(snap(), ''); }
 });
 document.addEventListener('scroll', function(){ clearTimeout(keepPos.t); keepPos.t = setTimeout(keepPos, 150); }, {passive:true, capture:true});
 var mq = window.matchMedia('(max-width:960px)'); mq.addEventListener('change', function(){ if (D) render(); });
-function openLead(id){ if (isPhone()) go('lead/' + id, {sel:id}); else if (id !== SEL || ['sources','log'].indexOf(route().v) >= 0) go('lead/' + id, {sel:id, stay:true}); else $('#cardbox').scrollTop = 0; }
+function openLead(id){ if (isPhone()) go('lead/' + id, {sel:id}); else if (id !== SEL || ['month','log'].indexOf(route().v) >= 0) go('lead/' + id, {sel:id, stay:true}); else $('#cardbox').scrollTop = 0; }
 
 var I = {search:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#cdd8e4" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>',
   call:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg>',
@@ -493,22 +514,22 @@ var I = {search:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" str
 function render(){
   var r = route(), ph = isPhone(); if (r.id && !lead(r.id)) { history.replaceState(snap(), '', '#'); r = route(); }
   if (r.id) SEL = r.id;
-  var tab = r.v === 'sources' || r.v === 'log' ? r.v : 'leads';
+  var tab = r.v === 'month' || r.v === 'log' ? r.v : 'leads';
   var nav = function(v, t, on){ return '<button data-go="' + v + '"' + (on ? ' aria-current="page"' : '') + '>' + t + '</button>'; };
-  var ttl = {urgent:'לטיפול מיידי', all:'כל הלידים', sources:'מקורות', log:'יומן פעולות'}[r.v] || 'לידים';
+  var ttl = {urgent:'לטיפול מיידי', all:'כל הלידים', month:'סיכום חודשי', log:'יומן פעולות'}[r.v] || 'לידים';
   $('#root').innerHTML = '<div class="app"><header class="top"><button class="hm" id="hm" aria-label="מסע להצלחה, חזרה למסך הבית" title="למסך הבית"><img class="logo" src="' + LOGO + '" alt=""></button>' +
-    '<nav class="nav desk" aria-label="ראשי">' + nav('', 'לידים', tab === 'leads') + nav('sources', 'מקורות', tab === 'sources') + nav('log', 'יומן פעולות', tab === 'log') + '</nav>' +
+    '<nav class="nav desk" aria-label="ראשי">' + nav('', 'לידים', tab === 'leads') + nav('month', 'סיכום חודשי', tab === 'month') + nav('log', 'יומן פעולות', tab === 'log') + '</nav>' +
     (!ph || r.v === 'all' ? '<label class="search"' + (ph ? ' style="order:3"' : '') + '>' + I.search + '<input type="search" id="q" aria-label="חיפוש ליד" placeholder="חיפוש לפי שם או טלפון" value="' + esc(Q) + '"></label>' : '') +
     '<span class="fresh desk" id="fr"></span><div class="me"><button id="mb" aria-haspopup="true" aria-expanded="false" aria-label="תפריט של ' + esc(D.user) + '"><span class="av">' + esc(D.user[0]) + '</span><span class="desk">' + esc(D.user) + '</span></button><div class="menu" id="mn" hidden>' + (ph ? '<button data-go="log">יומן פעולות</button>' : '') + '<button id="rf">רענון</button><button id="lo">התנתקות</button></div></div>' +
     (ph ? '<div class="ttl"><h1>' + ttl + '</h1><div id="sub"></div></div>' : '') + '</header><div class="off" id="ofl" role="status" hidden><span id="oft"></span><button id="ofb">ניסיון נוסף</button></div><main class="main" id="main"></main>' +
-    '<nav class="bot phone" aria-label="ראשי">' + nav('', 'לטיפול', r.v === 'urgent') + nav('all', 'כל הלידים', r.v === 'all') + nav('sources', 'מקורות', r.v === 'sources') + '</nav></div><div id="full"></div>';
+    '<nav class="bot phone" aria-label="ראשי">' + nav('', 'לטיפול', r.v === 'urgent') + nav('all', 'כל הלידים', r.v === 'all') + nav('month', 'סיכום', r.v === 'month') + '</nav></div><div id="full"></div>';
   if ($('.bot')) $('.bot').style.display = ph ? '' : 'none';
   $$('[data-go]').forEach(function(b){ b.onclick = function(){ go(b.dataset.go); }; });
   $('#hm').onclick = home;
   $('#mb').onclick = function(e){ e.stopPropagation(); var m = $('#mn'); m.hidden = !m.hidden; this.setAttribute('aria-expanded', !m.hidden); };
   $('#rf').onclick = function(){ load().then(function(){ if (!OFF) toast('מעודכן'); }); };
   $('#ofb').onclick = function(){ var stop = work(this, 'מתחברים'); load().then(stop, stop); }; fresh(); if (OFF) offline(true);
-  $('#lo').onclick = function(){ store('msk', null); store('msd', null); KEY = ''; DR = {}; HIST = {}; LOG = null; Q = ''; SEL = ''; F = 'הכל'; FS = ''; FO = ''; N = 0; D = null; history.replaceState({g:1}, '', '#'); login(); };
+  $('#lo').onclick = function(){ store('msk', null); store('msd', null); KEY = ''; DR = {}; HIST = {}; LOG = null; MON = {}; YM = ymNow(); Q = ''; SEL = ''; F = 'הכל'; FS = ''; FO = ''; N = 0; D = null; history.replaceState({g:1}, '', '#'); login(); };
   if ($('#q')) $('#q').oninput = function(){ Q = this.value; if (!isPhone() && tab !== 'leads') { go(''); $('#q').value = Q; $('#q').focus(); $('#q').setSelectionRange(Q.length, Q.length); } else renderMain(); };
   renderMain(); renderCard();
 }
@@ -518,7 +539,7 @@ document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && $('#
 function count(n, a, b){ return n === 1 ? a : n + ' ' + b; }
 function renderMain(){
   var r = route(), ph = isPhone(), m = $('#main'), h = ''; if (!m) return;
-  if (r.v === 'sources') h = viewSources(); else if (r.v === 'log') h = viewLog();
+  if (r.v === 'month') h = viewMonth(); else if (r.v === 'log') h = viewLog();
   else if (ph) h = r.v === 'all' ? viewAllPhone() : viewUrgentPhone();
   else {
     var keep = $('#cardbox');
@@ -532,6 +553,8 @@ function renderMain(){
 function bindMain(m){
   $$('[data-id]', m).forEach(function(b){ b.onclick = function(e){ if (e.target.closest('a')) return; var id = b.dataset.id; if (isPhone() && b.dataset.sum) go('sum/' + id); else openLead(id); }; });
   $$('[data-f]', m).forEach(function(b){ b.onclick = function(){ var f = b.dataset.f; if (f === F) return; go(location.hash.slice(1), {stay:true, set:function(){ F = f; }}); }; });
+  $$('[data-ym]', m).forEach(function(b){ b.onclick = function(){ var y = b.dataset.ym; go('month', {set:function(){ YM = y; }}); }; });
+  if ($('#pr', m)) $('#pr', m).onclick = function(){ window.print(); };
   if ($('#fs', m)) $('#fs', m).onchange = function(){ var v = this.value; go(location.hash.slice(1), {stay:true, set:function(){ FS = v; }}); };
   if ($('#fo', m)) $('#fo', m).onchange = function(){ var v = this.value; go(location.hash.slice(1), {stay:true, set:function(){ FO = v; }}); };
   if ($('#mo', m)) $('#mo', m).onclick = function(){ ALLU = !ALLU; renderMain(); };
@@ -563,14 +586,88 @@ function viewUrgentPhone(){
     (s.length ? '<section class="sec"><h2 style="font-size:18px">פולואפים קרובים</h2><div class="soon">' + s.map(function(x){ return '<button data-id="' + esc(x.l.id) + '"><span>' + esc(x.l.name) + '</span><span class="mut">' + (x.m ? 'פגישה, ' : '') + esc(whenTxt(x.t)) + '</span></button>'; }).join('') + '</div></section>' : '');
 }
 function viewAllPhone(){ var rows = filtered(); if ($('#sub')) $('#sub').textContent = count(rows.length, 'ליד אחד', 'לידים'); return filters() + '<div class="list">' + (rows.length ? rows.map(function(l){ return rowPhone(l, pill(l.status)); }).join('') : '<div class="empty">' + noLeads() + '</div>') + '</div>'; }
-function viewSources(){
-  var by = {}, name = {}, add = function(c){ var n = srcName(c); if (!by[n]) by[n] = {v:0, s:0, l:0, m:0, c:0}; return by[n]; };
-  Object.keys(D.sources).forEach(function(c){ var s = D.sources[c]; if (s.visits || s.starts) { var b = add(c); b.v += s.visits; b.s += s.starts; } });
-  D.leads.forEach(function(l){ var b = add(l.src); b.l++; if (l.meet || ['היה בפגישה','ממתין להחלטה','לקוח'].indexOf(l.status) >= 0) b.m++; if (l.status === 'לקוח') b.c++; });
-  var ks = Object.keys(by).sort(function(a, b){ return by[b].c - by[a].c || by[b].l - by[a].l || by[b].v - by[a].v; });
-  cnt({s:ks.length}); if ($('#sub')) $('#sub').textContent = 'מאיפה מגיעים הלידים';
-  return '<section class="sec"><div class="hd desk"><h1>מקורות</h1><span class="mut">מאיפה מגיעים הלידים, ומה קורה איתם</span></div>' + (ks.length ? '<div class="tw src"><table><thead><tr><th scope="col">מקור</th><th scope="col">כניסות</th><th scope="col">לידים</th><th scope="col">פגישות</th><th scope="col">לקוחות</th></tr></thead><tbody>' +
-    ks.map(function(k){ var b = by[k]; return '<tr><td>' + esc(k) + '</td><td>' + (b.v || '-') + '</td><td>' + b.l + '</td><td>' + b.m + '</td><td>' + b.c + '</td></tr>'; }).join('') + '</tbody></table></div>' : '<div class="empty">עוד אין נתונים.</div>') + '</section>';
+/* ---- סיכום חודשי ---- */
+function ymNow(){ var d = new Date(); return d.getFullYear() + '-' + p2(d.getMonth() + 1); }
+var MON = {}, YM = ymNow(), MN = ['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'];
+function ymAdd(ym, n){ var p = ym.split('-'), d = new Date(+p[0], p[1] - 1 + n, 1); return d.getFullYear() + '-' + p2(d.getMonth() + 1); }
+function ymTxt(ym){ var p = ym.split('-'); return MN[p[1] - 1] + ' ' + p[0]; }
+function getMonth(ym){
+  var o = MON[ym]; if (!D || o && (o.busy || Date.now() - o.at < 60000)) return;
+  if (o) o.busy = true; else MON[ym] = {busy:true, at:0};
+  call({action:'month', ym:ym}, true).then(function(j){
+    if (!j.ok) throw 0; var was = JSON.stringify(Object.assign({}, MON[ym], {at:0, busy:0})); j.at = Date.now(); MON[ym] = j; if (ym === ymNow()) saveLocal();
+    if (route().v === 'month' && YM === ym && was !== JSON.stringify(Object.assign({}, j, {at:0, busy:0}))) renderMain();
+  }).catch(function(){ if (MON[ym] && MON[ym].ok) MON[ym].busy = false; else delete MON[ym]; if (route().v === 'month' && YM === ym) toast('לא הצלחנו לטעון את הסיכום. נסו שוב'); });
+}
+function isTest(c){ return /test|bdika|בדיקה$/i.test(String(c || '').replace(/^MAPA-/i, '')); }
+var STEPS = ['נכנסו לידים','דיברנו איתם','נקבעה פגישה','הפגישה התקיימה','לקוחות'];
+/* עד איזה שלב הליד הגיע אי פעם, לפי כל הסטטוסים שעבר ולא רק לפי הנוכחי */
+function stageOf(l, h){
+  var n = 0, met = false;
+  (h || []).concat([[Date.now(), l.status, '']]).forEach(function(x){
+    var st = x[1], v = {'פולואפ':1,'מעקב עתידי':1,'נקבעה פגישה':2,'היה בפגישה':3,'ממתין להחלטה':3,'לקוח':4}[st] || 0;
+    if (st === 'לא רלוונטי' && x[2] && x[2] !== 'מספר שגוי') v = 1;
+    if (st === 'נקבעה פגישה') met = true; else if (met && l.meet && x[0] > l.meet && h && h.indexOf(x) >= 0 && v === 1) v = 3; // סוכם אחרי מועד הפגישה
+    n = Math.max(n, v);
+  });
+  return n;
+}
+function monthData(ym){
+  var m = MON[ym]; if (!m || !m.ok) return null;
+  var inM = function(t){ return t >= m.from && t < m.to; }, real = D.leads.filter(function(l){ return !isTest(l.src); }), o = {m:m, by:{}, st:{}, step:[0,0,0,0,0]};
+  o.nw = real.filter(function(l){ return inM(l.date); }); o.tests = D.leads.filter(function(l){ return isTest(l.src) && inM(l.date); }).length;
+  o.won = real.filter(function(l){ return l.status === 'לקוח' && inM(l.closed || l.upd || l.date); }); o.sum = o.won.reduce(function(a, l){ return a + l.amount; }, 0);
+  o.meets = real.filter(function(l){ return inM(l.meet); }).sort(function(a, b){ return a.meet - b.meet; });
+  var name = function(c){ var k = c.replace(/^MAPA-/i, ''); return m.names[k] ? m.names[k].replace(/^שותף: /, '') : srcName(c); };
+  var at = function(n){ return o.by[n] || (o.by[n] = {v:0, s:0, step:[0,0,0,0,0]}); };
+  Object.keys(m.traffic).forEach(function(c){ var b = at(name(c)); b.v += m.traffic[c].v; b.s += m.traffic[c].s; });
+  o.nw.forEach(function(l){ var n = stageOf(l, m.hist[l.id]), b = at(srcName(l.src)); for (var i = 0; i <= n; i++) { o.step[i]++; b.step[i]++; } o.st[l.status] = (o.st[l.status] || 0) + 1; });
+  return o;
+}
+function dash(n){ return n ? n : '<span class="mut">-</span>'; }
+function pct(a, b){ return b ? Math.round(a / b * 100) + '%' : '-'; }
+function tbl(heads, rows, cls){ return '<div class="tw ' + (cls || '') + '"><table><thead><tr>' + heads.map(function(h){ return '<th scope="col"' + (h[1] ? ' class="' + h[1] + '"' : '') + '>' + h[0] + '</th>'; }).join('') + '</tr></thead><tbody>' + rows.map(function(r){ return '<tr' + (r.tot ? ' class="tot"' : '') + '>' + r.map(function(c, i){ return '<td' + (heads[i][1] ? ' class="' + heads[i][1] + '"' : '') + '>' + c + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div>'; }
+function viewMonth(){
+  getMonth(YM); var o = monthData(YM), bar = '<div class="mbar"><button class="mb" data-ym="' + ymAdd(YM, -1) + '" aria-label="החודש הקודם"><i class="ar p"></i></button><b>' + ymTxt(YM) + '</b><button class="mb" data-ym="' + ymAdd(YM, 1) + '" aria-label="החודש הבא"' + (YM >= ymNow() ? ' disabled' : '') + '><i class="ar n"></i></button></div>';
+  var hd = '<div class="hd mhd"><h1 class="desk">סיכום חודשי</h1>' + bar + (o ? '<button class="btn b4 pr desk" id="pr">הדפסה או PDF</button>' : LOADING) + '</div>';
+  if ($('#sub')) $('#sub').innerHTML = o ? ymTxt(YM) : LOADING;
+  if (!o) return '<section class="sec">' + hd + skMonth() + '</section>';
+  var held = o.meets.filter(function(l){ return l.meet < Date.now() && (l.status !== 'נקבעה פגישה') && stageOf(l, o.m.hist[l.id]) >= 3; }).length, h = '';
+  var tile = function(n, t, s){ return '<div class="tile"><b>' + n + '</b><span>' + t + '</span>' + (s ? '<small>' + s + '</small>' : '') + '</div>'; };
+  h += '<div class="tiles">' + tile(o.nw.length, 'לידים חדשים') + tile(o.meets.length, 'פגישות החודש', o.meets.length ? held + ' התקיימו' : '') + tile(o.won.length, 'לקוחות חדשים') + tile(o.sum ? o.sum.toLocaleString('he-IL') + ' ₪' : '-', 'סכום עסקאות') + '</div>';
+
+  // משפך
+  h += '<h2>המשפך</h2>'; var worst = null;
+  if (o.nw.length) {
+    var wait = o.nw.filter(function(l){ return l.status === 'נקבעה פגישה' && l.meet > Date.now(); }).length;
+    h += '<div class="fun">' + STEPS.map(function(t, i){ var v = o.step[i], pv = i ? o.step[i - 1] - (i === 3 ? wait : 0) : v; if (i && pv >= 5 && v < pv && (!worst || (pv - v) / pv > worst.r)) worst = {r:(pv - v) / pv, a:STEPS[i - 1], b:t, n:pv - v, pv:pv};
+      return '<div class="fr"><span class="ft">' + t + '</span><span class="fb"><i style="width:' + (v ? Math.max(4, v / o.step[0] * 100) : 0) + '%"></i></span><b>' + v + '</b><span class="fp">' + (i ? pct(v, pv) + ' מהשלב הקודם' : '') + '</span></div>'; }).join('') + '</div>' +
+      '<p class="nt">כל ליד שנכנס החודש, ועד איזה שלב הגיע.' + (wait ? ' ' + (wait === 1 ? 'פגישה אחת עוד לא הגיעה' : wait + ' פגישות עוד לא הגיעו') + ' ולא נחשבת כנפילה.' : '') + '</p>' + (worst ? '<div class="now"><b>איפה נופלים הכי הרבה:</b> בין "' + worst.a + '" ל"' + worst.b + '". ' + worst.n + ' מתוך ' + worst.pv + ' לא עברו.</div>' : '');
+  } else h += '<div class="empty">עוד לא נכנסו לידים בחודש הזה.</div>';
+
+  // מקורות: רק מי שבאמת נכנסו ממנו
+  var ks = Object.keys(o.by).filter(function(k){ var b = o.by[k]; return b.v || b.s || b.step[0]; }).sort(function(a, b){ var x = o.by[a], y = o.by[b]; return y.step[4] - x.step[4] || y.step[0] - x.step[0] || y.v - x.v; });
+  cnt({s:ks.length}); h += '<h2>מאיפה הגיעו</h2>';
+  if (ks.length) {
+    var T = {v:0, s:0, step:[0,0,0,0,0]}, line = function(n, b){ return [n, dash(b.v), dash(b.s), dash(b.step[0]), b.v && b.step[0] ? pct(b.step[0], b.v) : dash(0), dash(b.step[1]), dash(b.step[2]), dash(b.step[4])]; };
+    var rows = ks.map(function(k){ var b = o.by[k]; T.v += b.v; T.s += b.s; b.step.forEach(function(x, i){ T.step[i] += x; }); return line(esc(k), b); });
+    if (ks.length > 1) { var tot = line('סה"כ', T); tot.tot = 1; rows.push(tot); }
+    h += tbl([['מקור'],['כניסות'],['התחילו שאלון','dsk'],['לידים'],['מכניסה לליד','dsk'],['דיברנו איתם','dsk'],['פגישות'],['לקוחות']], rows, 'src');
+  } else h += '<div class="empty">לא היו כניסות או לידים בחודש הזה.</div>';
+  var ex = []; if (o.m.auto) ex.push(o.m.auto + ' כניסות אוטומטיות של סורקים'); if (o.m.test + o.tests) ex.push((o.m.test + o.tests) + ' כניסות ולידים של בדיקות שלנו');
+  h += '<p class="nt">מופיע רק מקור שנכנסו ממנו.' + (ex.length ? ' לא נספרו: ' + ex.join(', ') + '.' : '') + '</p>';
+
+  var two = '';
+  if (o.nw.length) two += '<div><h2>איפה הם היום</h2>' + tbl([['סטטוס'],['לידים']], Object.keys(o.st).sort(function(a, b){ return o.st[b] - o.st[a]; }).map(function(k){ return [pill(k), o.st[k]]; })) + '</div>';
+  var tm = Object.keys(o.m.team); if (tm.length) two += '<div><h2>פעילות הצוות</h2>' + tbl([['מי'],['שיחות'],['אין מענה'],['פגישות'],['לקוחות']], tm.map(function(k){ var t = o.m.team[k]; return [esc(k), dash(t.sum), dash(t.noans), dash(t.meet), dash(t.won)]; })) + '</div>';
+  var wy = Object.keys(o.m.why); if (wy.length) two += '<div><h2>למה לא התאימו</h2>' + tbl([['סיבה'],['לידים']], wy.sort(function(a, b){ return o.m.why[b] - o.m.why[a]; }).map(function(k){ return [esc(k), o.m.why[k]]; })) + '</div>';
+  if (o.meets.length) two += '<div><h2>פגישות החודש</h2>' + tbl([['ליד'],['מתי'],['סטטוס היום']], o.meets.map(function(l){ return ['<button class="nm" data-id="' + esc(l.id) + '">' + esc(l.name) + '</button>', esc(whenTxt(l.meet)), pill(l.status)]; })) + '</div>';
+  if (two) h += '<div class="mtwo">' + two + '</div>';
+  return '<section class="sec mon">' + hd + h + '</section>';
+}
+function skMonth(){
+  var ph = isPhone(), heads = ph ? ['מקור','כניסות','לידים','פגישות','לקוחות'] : ['מקור','כניסות','התחילו שאלון','לידים','מכניסה לליד','דיברנו איתם','פגישות','לקוחות'];
+  return '<div class="tiles">' + rep(4, '<div class="tile"><div class="skc" style="align-items:center;min-height:41px">' + sk('46px', 'h') + '</div><div class="skc" style="align-items:center;min-height:22px">' + sk('60%', 's') + '</div></div>') + '</div><h2>המשפך</h2><div class="fun">' + STEPS.map(function(t){ return '<div class="fr"><span class="ft">' + t + '</span><span class="fb"></span><b>' + sk('20px') + '</b><span class="fp"></span></div>'; }).join('') + '</div><h2>מאיפה הגיעו</h2>' + skTable(heads, Math.min(cnt().s || 3, 12));
 }
 function det(s){ return esc(s).replace(/https:\/\/[^\s<]+/g, function(u){ return '<a href="' + u + '" target="_blank" rel="noopener noreferrer">האזנה</a>'; }).replace(/הקלטה: <a/g, '<a'); }
 function getLog(){
@@ -721,7 +818,7 @@ function saveBg(l, b, x){
   };
   call(b).then(function(j){
     SAVING--; MUT++;
-    if (j.ok) { put(j.lead); saveLocal(); repaint(l.id); toast('נשמר: ' + l.name); LOG = LOG && {at:0, list:LOG.list}; return; }
+    if (j.ok) { put(j.lead); saveLocal(); repaint(l.id); toast('נשמר: ' + l.name); LOG = LOG && {at:0, list:LOG.list}; if (MON[ymNow()]) MON[ymNow()].at = 0; return; }
     if (j.error === 'key') { put(l); login('צריך להיכנס מחדש'); return; }
     if (j.error === 'conflict') fail(j.lead, 'מישהו עדכן את הליד בינתיים, בדקו ושמרו שוב.'); else fail(l, (ERR[j.error] || ERR.server) + '.');
   }).catch(function(){ SAVING--; MUT++; fail(l, 'אין חיבור.'); });
@@ -735,7 +832,7 @@ function saveExtra(l, btn){ send({owner:$('#xo').value, pay:$('#xp').value, emai
 
 KEY = store('msk'); if (KEY) {
   var saved = readLocal();
-  if (saved) { D = saved.D; AT = saved.at; open1(); load('', false, true); setTimeout(getLog, 1500); }
+  if (saved) { D = saved.D; AT = saved.at; if (saved.M && saved.M.ym === ymNow()) MON[saved.M.ym] = saved.M; open1(); load('', false, true); setTimeout(function(){ getLog(); getMonth(ymNow()); }, 1500); }
   else { skeleton(); load(); }
 } else login();
 </script>
