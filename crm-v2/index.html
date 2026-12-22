@@ -128,6 +128,13 @@ details .form{padding-top:10px}
 .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;border-radius:var(--r);padding:12px 20px;font-weight:600;z-index:50;display:flex;align-items:center;gap:10px;box-shadow:0 8px 28px rgba(14,39,69,.3);max-width:calc(100vw - 40px)}
 .phone{display:none}
 
+.hold{background:#fdf1ec;border-radius:var(--r);padding:14px;display:flex;flex-direction:column;gap:6px;color:#6d2413}.hold b{font-size:16px}.hold .two{margin-top:6px}.hold .btn{padding:0 8px;font-size:15px}
+.hold.ok{background:var(--teal-l);color:var(--teal-d)}
+.oc{display:inline-flex;align-items:center;gap:7px;color:var(--red);font-weight:700;font-size:13px;white-space:nowrap}.oc i{width:8px;height:8px;border-radius:50%;background:var(--red);animation:bl 1.4s ease-in-out infinite alternate}
+@keyframes bl{to{opacity:.3}}
+@media (prefers-reduced-motion:reduce){.oc i{animation:none}}
+.call.oc2{background:#e6eaef;color:var(--muted)}.call[aria-busy]{animation:bl .5s infinite alternate}
+
 /* טעינה */
 .btn:active{transform:scale(.985)}.b1:hover{background:var(--teal-d)}.b3:hover{background:#163a63}.b4:hover{background:#d9ecea}.b2:hover{background:#f3faf9}
 .spin{width:18px;height:18px;border-radius:50%;border:2.5px solid currentColor;border-inline-end-color:transparent;animation:sp .8s linear infinite;flex:none}
@@ -189,6 +196,7 @@ details .form{padding-top:10px}
   .body{padding:20px;display:flex;flex-direction:column;gap:22px}
   .body .btn{min-height:54px;font-size:18px}
   .out{min-height:64px;font-size:17px}
+  .body .hold .btn{font-size:16px;white-space:nowrap}
   .foot{position:fixed;inset:auto 0 0 0;background:#fff;border-top:1px solid var(--line);padding:12px 20px calc(14px + env(safe-area-inset-bottom));z-index:26}
   .foot .btn{min-height:54px;font-size:18px}
   .toast{bottom:96px;width:max-content}
@@ -317,7 +325,7 @@ function urgent(){
     else if (l.status === 'נקבעה פגישה' && !l.meet) u = [4, l.date, 'k2', 'נקבעה פגישה', '', 'חסר מועד לפגישה', 'פתיחת כרטיס'];
     if (u) res.push({l:l, p:u[0], s:u[1], k:u[2], why:u[3], time:u[4], todo:u[5], cta:u[6]});
   });
-  return res.sort(function(a, b){ return a.p - b.p || a.s - b.s; });
+  return res.sort(function(a, b){ return !!onCall(a.l.id) - !!onCall(b.l.id) || a.p - b.p || a.s - b.s; }); // מי שמישהו אחר מדבר איתו יורד לסוף
 }
 function soon(){
   var end = d0(new Date()).getTime() + 864e5;
@@ -336,6 +344,43 @@ function filtered(){
 function lead(id){ return D.leads.filter(function(l){ return l.id === id; })[0]; }
 function dr(id){ return DR[id] || (DR[id] = {st:'', t:0, custom:false, note:'', reason:'', amount:'', more:false}); }
 function dirty(id){ var x = DR[id]; return !!(x && (x.st || x.note)); }
+
+/* ---- הגנה משיחה כפולה: לפני חיוג השרת בודק אם מישהו אחר כבר חייג לליד ---- */
+var ASK = '';
+function held(id){ var c = D.calls && D.calls[id]; return c && c.u !== D.user && Date.now() - c.t < 18e5 ? c : null; } // מישהו אחר חייג או סיכם בחצי השעה האחרונה
+function onCall(id){ var c = held(id); return c && !c.d ? c : null; }
+function mine(id){ var c = D.calls && D.calls[id]; return c && c.u === D.user && !c.d && Date.now() - c.t < 18e5 ? c : null; }
+function callTxt(c){ return c.d ? c.u + ' סיכם שיחה עם הליד ' + ago(c.t) : c.u + ' חייג לליד ' + ago(c.t) + ' ועוד לא סיכם'; }
+function badge(id){ var c = onCall(id); return c ? '<span class="oc"><i></i>' + esc(c.u) + ' בשיחה</span>' : ''; }
+var dial = function(t){ location.href = 'tel:' + t; };
+function setCalls(c){ if (!c || !D) return; var same = JSON.stringify(D.calls || {}) === JSON.stringify(c); D.calls = c; if (!same) repaint(SEL); }
+function askHold(id){ ASK = id; if (isPhone() && route().v !== 'lead') go('lead/' + id, {sel:id}); else { if (SEL !== id) openLead(id); else renderCard(); } var b = $('.hold'); if (b) b.scrollIntoView({block:'nearest'}); }
+function callLead(id, btn, force){
+  var l = lead(id); if (!l) return; var t = l.phone.replace(/[^\d+]/g, '');
+  if (held(id) && !force) return askHold(id);
+  if (btn.getAttribute('aria-busy')) return; var stop = btn.classList.contains('btn') ? work(btn, 'בודקים שהקו פנוי') : (btn.setAttribute('aria-busy', 'true'), function(){ btn.removeAttribute('aria-busy'); }), done = false;
+  var fin = function(j){
+    if (done) return; done = true; stop();
+    if (j && j.ok && j.busy) { D.calls = j.calls; renderMain(); return askHold(id); }
+    ASK = ''; if (j && j.ok) setCalls(j.calls); else toast('לא הצלחנו לבדוק אם מישהו כבר בשיחה איתו. מחייגים');
+    dial(t);
+  };
+  setTimeout(fin, 7000); call({action:'claim', id:id, force:!!force}, true).then(fin, function(){ fin(); });
+}
+document.addEventListener('click', function(e){
+  var a = e.target.closest && e.target.closest('[data-call],[data-wa],[data-hold]'); if (!a || !D) return;
+  if (a.dataset.call) { e.preventDefault(); callLead(a.dataset.call, a, a.dataset.force === '1'); }
+  else if (a.dataset.wa) { if (held(a.dataset.wa) && ASK !== a.dataset.wa) { e.preventDefault(); askHold(a.dataset.wa); } }
+  else if (a.dataset.hold === 'next') { ASK = ''; var n = urgent().filter(function(u){ return u.l.id !== SEL && !held(u.l.id); })[0]; if (n) openLead(n.l.id); else { renderCard(); toast('אין כרגע ליד אחר שמחכה'); } }
+  else if (a.dataset.hold === 'free') { var id = SEL; delete D.calls[id]; repaint(id); call({action:'release', id:id}, true).then(function(j){ if (j.ok) setCalls(j.calls); }, function(){}); }
+});
+setInterval(function(){ if (D && !document.hidden && !SAVING && !UPD) call({action:'calls'}, true).then(function(j){ if (j.ok && !SAVING) setCalls(j.calls); }, function(){}); }, 20000);
+function holdBox(l){
+  var c = held(l.id), m = mine(l.id);
+  if (c && (!c.d || ASK === l.id)) return '<div class="hold" role="alert"><b>' + esc(callTxt(c)) + '</b><span>' + (ASK === l.id ? 'לחייג בכל זאת?' : 'כדאי לחכות או לעבור לליד אחר.') + '</span><div class="two"><button class="btn b3" data-hold="next">לליד הבא</button><a class="btn b2" href="tel:' + esc(l.phone.replace(/[^\d+]/g, '')) + '" data-call="' + esc(l.id) + '" data-force="1">לחייג בכל זאת</a></div></div>';
+  if (m) return '<div class="hold ok"><b>חייגת ' + ago(m.t) + '</b><span>הליד שמור לך עד שתסכם את השיחה.</span><button class="link" data-hold="free">לא דיברנו, לשחרר</button></div>';
+  return '';
+}
 
 /* ---- וואטסאפ מוכן לפי סטטוס. הנוסחים ממתינים לאישור מתן ---- */
 function waLink(l){
@@ -388,7 +433,7 @@ function load(act, keep, quiet){
     if (!j.ok) { if (j.error === 'key' || j.error === 'locked') { store('msk', null); store('msd', null); login(act === 'login' || j.error === 'locked' ? ERR[j.error] : 'צריך להיכנס מחדש'); } else if (D) toast(ERR[j.error] || ERR.server); else login(ERR[j.error] || ERR.server); return; }
     if (act === 'login') store('msk', {keep:keep, val:KEY});
     if (D && act !== 'login' && (SAVING || m !== MUT)) return; // נשמר משהו בזמן שחיכינו: התשובה הזאת כבר ישנה
-    var first = !D, same = D && JSON.stringify([D.leads, D.sources]) === JSON.stringify([j.leads, j.sources]);
+    var first = !D, same = D && JSON.stringify([D.leads, D.sources, D.calls]) === JSON.stringify([j.leads, j.sources, j.calls]);
     D = j; AT = Date.now(); offline(false); saveLocal(); cnt({u:urgent().length, l:D.leads.filter(function(l){ return !l.arch; }).length});
     if (first || act === 'login') open1(act); else soft(same);
     fresh(); if (first && !quiet) setTimeout(getLog, 400);
@@ -491,7 +536,7 @@ function bindMain(m){
   if ($('#fo', m)) $('#fo', m).onchange = function(){ var v = this.value; go(location.hash.slice(1), {stay:true, set:function(){ FO = v; }}); };
   if ($('#mo', m)) $('#mo', m).onclick = function(){ ALLU = !ALLU; renderMain(); };
 }
-function ucard(u, main){ return '<div class="uc"><div class="r"><span class="' + u.k + '">' + esc(u.why) + '</span><span class="mut" style="font-weight:500">' + esc(u.time) + '</span></div><div><div class="n">' + esc(u.l.name) + '</div><div class="mut" style="font-size:14px">' + esc(u.todo) + '</div></div><button class="btn ' + (main ? 'b1' : 'b4') + '" data-id="' + esc(u.l.id) + '"' + (u.p === 1 ? ' data-sum="1"' : '') + '>' + u.cta + '</button></div>'; }
+function ucard(u, main){ return '<div class="uc"><div class="r"><span class="' + u.k + '">' + esc(u.why) + '</span><span class="mut" style="font-weight:500">' + esc(u.time) + '</span></div><div><div class="n">' + esc(u.l.name) + '</div><div class="mut" style="font-size:14px">' + (badge(u.l.id) || esc(u.todo)) + '</div></div><button class="btn ' + (main ? 'b1' : 'b4') + '" data-id="' + esc(u.l.id) + '"' + (u.p === 1 ? ' data-sum="1"' : '') + '>' + u.cta + '</button></div>'; }
 function filters(){
   var c = {}; D.leads.forEach(function(l){ c[l.status] = (c[l.status] || 0) + 1; });
   var fs = ['הכל'].concat(D.statuses.filter(function(s){ return c[s] || s === F || ['חדש','פולואפ','נקבעה פגישה','ממתין להחלטה','לקוח'].indexOf(s) >= 0; }));
@@ -509,9 +554,9 @@ function viewDesk(){
     (u.length ? '<div class="cards">' + show.map(function(x, i){ return ucard(x, i === 0); }).join('') + '</div>' + (u.length > 6 ? '<button class="link" id="mo">' + (ALLU ? 'הצגת הראשונים בלבד' : 'הצגת כל ה-' + u.length) + '</button>' : '') : '<div class="empty">אין כרגע מה לטפל בו. הפולואפים הבאים מופיעים בטבלה.</div>') + '</section>' +
     '<section class="sec"><div class="hd"><h2>כל הלידים</h2><span class="mut">' + rows.length + '</span></div>' + filters() +
     (rows.length ? '<div class="tw"><table class="leads"><thead><tr><th scope="col">ליד</th><th scope="col">סטטוס</th><th scope="col">מתי להתחיל</th><th scope="col">מקור</th><th scope="col">אחראי</th><th scope="col">הצעד הבא</th></tr></thead><tbody>' +
-      rows.map(function(l){ return '<tr data-id="' + esc(l.id) + '"' + (l.id === SEL ? ' class="on"' : '') + '><td><button class="nm">' + esc(l.name) + '</button><span class="ph"><span class="ltr">' + esc(l.phone) + '</span></span></td><td>' + pill(l.status) + '</td><td>' + esc(startWhen(l) || '-') + '</td><td>' + esc(srcName(l.src)) + '</td><td>' + esc(l.owner || '-') + '</td><td' + (late(l) ? ' class="late"' : '') + '>' + esc(nextTxt(l)) + '</td></tr>'; }).join('') + '</tbody></table></div>' : '<div class="empty">' + noLeads() + '</div>') + '</section>';
+      rows.map(function(l){ return '<tr data-id="' + esc(l.id) + '"' + (l.id === SEL ? ' class="on"' : '') + '><td><button class="nm">' + esc(l.name) + '</button><span class="ph"><span class="ltr">' + esc(l.phone) + '</span></span></td><td>' + (badge(l.id) || pill(l.status)) + '</td><td>' + esc(startWhen(l) || '-') + '</td><td>' + esc(srcName(l.src)) + '</td><td>' + esc(l.owner || '-') + '</td><td' + (late(l) ? ' class="late"' : '') + '>' + esc(nextTxt(l)) + '</td></tr>'; }).join('') + '</tbody></table></div>' : '<div class="empty">' + noLeads() + '</div>') + '</section>';
 }
-function rowPhone(l, line, k){ return '<div class="row"><button data-id="' + esc(l.id) + '"><span class="' + (k || 'mut') + '" style="font-size:14px;font-weight:700;display:block">' + line + '</span><span class="n" style="display:block">' + esc(l.name) + '</span><span class="mut" style="font-size:14px">' + esc(k ? '' : nextTxt(l)) + '</span></button><a class="call" href="tel:' + esc(l.phone.replace(/[^\d+]/g, '')) + '" aria-label="חיוג ל' + esc(l.name) + '">' + I.call + '</a></div>'; }
+function rowPhone(l, line, k){ return '<div class="row"><button data-id="' + esc(l.id) + '"><span class="' + (k || 'mut') + '" style="font-size:14px;font-weight:700;display:block">' + line + '</span><span class="n" style="display:block">' + esc(l.name) + '</span><span class="mut" style="font-size:14px">' + esc(k ? '' : nextTxt(l)) + '</span>' + badge(l.id) + '</button><a class="call' + (onCall(l.id) ? ' oc2' : '') + '" data-call="' + esc(l.id) + '" href="tel:' + esc(l.phone.replace(/[^\d+]/g, '')) + '" aria-label="חיוג ל' + esc(l.name) + '">' + I.call + '</a></div>'; }
 function viewUrgentPhone(){
   var u = urgent(), s = soon(); if ($('#sub')) $('#sub').textContent = u.length ? count(u.length, 'ליד אחד', 'לידים') + ', לפי סדר עדיפות' : 'הכול מטופל';
   return '<div class="list">' + (u.length ? u.map(function(x, i){ return i === 0 ? ucard(x, true) : rowPhone(x.l, esc(x.why + (x.time ? ', ' + x.time : '')), x.k).replace('<span class="mut" style="font-size:14px"></span>', '<span class="mut" style="font-size:14px">' + esc(x.todo) + '</span>'); }).join('') : '<div class="empty">אין כרגע מה לטפל בו.</div>') + '</div>' +
@@ -550,7 +595,7 @@ function curve(l, dark){
     (n ? '<path d="M360,64 ' + CV.slice(0, n).join(' ') + '" fill="none" stroke="#c9a15b" stroke-width="4" stroke-linecap="round"/>' : '') + PT.map(function(p){ return '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="5" fill="' + c[3] + '" stroke="' + c[4] + '" stroke-width="2"/>'; }).join('') +
     '<circle cx="' + PT[n][0] + '" cy="' + PT[n][1] + '" r="9" fill="' + (dark ? '#c9a15b' : '#0e2745') + '" stroke="' + (dark ? '#fff' : '#c9a15b') + '" stroke-width="3"/></svg><div class="stg" aria-hidden="true">' + STAGES.map(function(s, i){ return '<span' + (i === n ? ' class="on"' : '') + '>' + s + '</span>'; }).join('') + '</div></div>';
 }
-function actions(l){ var w = waLink(l), t = l.phone.replace(/[^\d+]/g, ''); return '<div class="two">' + (t ? '<a class="btn b1" href="tel:' + esc(t) + '">חיוג <span class="ltr desk">' + esc(l.phone) + '</span></a>' : '') + (w ? '<a class="btn b2" href="' + esc(w) + '" target="_blank" rel="noopener noreferrer">הודעת וואטסאפ</a>' : '') + '</div>'; }
+function actions(l){ var w = waLink(l), t = l.phone.replace(/[^\d+]/g, ''), hb = holdBox(l); return hb + '<div class="two">' + (t && !/role="alert"/.test(hb) ? '<a class="btn b1" href="tel:' + esc(t) + '" data-call="' + esc(l.id) + '">חיוג <span class="ltr desk">' + esc(l.phone) + '</span></a>' : '') + (w ? '<a class="btn b2" data-wa="' + esc(l.id) + '" href="' + esc(w) + '" target="_blank" rel="noopener noreferrer">הודעת וואטסאפ</a>' : '') + '</div>'; }
 function answersBox(l){
   var a = answers(l), top = FIRST.map(function(k){ return a.filter(function(x){ return x[0] === k; })[0]; }).filter(Boolean), rest = a.filter(function(x){ return top.indexOf(x) < 0; });
   if (!top.length) { top = rest.slice(0, 5); rest = rest.slice(5); }
@@ -666,7 +711,8 @@ function guess(l, b){
 function saveBg(l, b, x){
   var draft = Object.assign({}, x); b.action = 'update'; b.id = l.id; b.upd = l.upd; SAVING++; MUT++;
   put(guess(l, b)); delete DR[l.id]; toast('שומרים: ' + l.name);
-  var n = urgent().filter(function(u){ return u.l.id !== l.id; })[0];
+  if (D.calls && b.status) D.calls[l.id] = {u:D.user, t:Date.now(), d:1};
+  var n = urgent().filter(function(u){ return u.l.id !== l.id && !onCall(u.l.id); })[0];
   if (isPhone()) go(n ? 'lead/' + n.l.id : '', {replace:true, sel:n ? n.l.id : ''}); else go(n ? 'lead/' + n.l.id : '', {replace:true, stay:true, sel:n ? n.l.id : l.id});
   var fail = function(back, msg){
     put(back); DR[l.id] = draft; repaint(l.id);
