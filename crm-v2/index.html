@@ -314,9 +314,9 @@ function srcName(c){
   return !c || c === 'ישיר' ? 'אתר הבדיקה' : c;
 }
 var LBL = {'סוף החודש':'כשנכנסת משכורת','מה הכי מתאר':'במשפט אחד','בעוד שנה':'המטרה לשנה','מתי רוצים שינוי':'מתי להתחיל','מה גורם לרצות לשנות':'למה עכשיו','סגנון':'הסגנון שיצא','מה חשוב עכשיו':'מה חשוב להם','במינוס':'כמה זמן במינוס','תיקון רכב 3,500':'תיקון של 3,500 ₪'};
-var FIRST = ['כשנכנסת משכורת','במשפט אחד','למה עכשיו','מה חשוב להם','המטרה לשנה','מתי להתחיל'];
+var FIRST = ['איפה לוחץ','הרגלי הוצאה','הכסף ילך קודם','מה מעכב','מה פתוח','נוח לדבר','חשוב להם שנדע','כשנכנסת משכורת','במשפט אחד','למה עכשיו','מה חשוב להם','המטרה לשנה','מתי להתחיל'];
 function answers(l){
-  var mapa = /^MAPA-/i.test(l.src), res = [];
+  var mapa = /מתי רוצים שינוי: /.test(l.answers), res = []; // מבנה התשובות של הגרסה הקודמת של השאלון
   String(l.answers || '').split(' | ').forEach(function(x){
     var i = x.indexOf(': '); if (i < 0) { if (x) res.push(['', x]); return; }
     var k = x.slice(0, i), v = x.slice(i + 2);
@@ -657,6 +657,11 @@ function viewMonth(){
   var ex = []; if (o.m.auto) ex.push(o.m.auto + ' כניסות אוטומטיות של סורקים'); if (o.m.test + o.tests) ex.push((o.m.test + o.tests) + ' כניסות ולידים של בדיקות שלנו');
   h += '<p class="nt">מופיע רק מקור שנכנסו ממנו.' + (ex.length ? ' לא נספרו: ' + ex.join(', ') + '.' : '') + '</p>';
 
+  var S = o.m.steps || {}, sk1 = Object.keys(S).filter(function(k){ return /^q-/.test(k); });
+  if (S.start && sk1.length) {
+    var QN = {name:'שם', who:'מי בבית', press:'איפה לוחץ', day:'שאלת המסלול', sp1:'סכום לא מתוכנן', sp2:'קנייה של 400 ₪', sp3:'חיוב האשראי', story:'למה הכסף הולך קודם', dream:'בעוד שנה', worry:'מה מעכב', debt:'מה פתוח', when:'מתי', phone:'טלפון'};
+    h += '<h2>איפה פורשים בשאלון</h2><div class="fun">' + [['start','התחילו']].concat(Object.keys(QN).map(function(k){ return ['q-' + k, QN[k]]; }), [['report','ראו את המפה']]).filter(function(x){ return S[x[0]]; }).map(function(x){ return '<div class="fr"><span class="ft">' + x[1] + '</span><span class="fb"><i style="width:' + Math.min(100, Math.max(3, S[x[0]] / S.start * 100)) + '%"></i></span><b>' + S[x[0]] + '</b><span class="fp">' + pct(S[x[0]], S.start) + ' מהמתחילים</span></div>'; }).join('') + '</div><p class="nt">כמה ענו על כל שאלה. ירידה חדה בין שתי שורות מראה איפה מאבדים אנשים.</p>';
+  }
   var two = '';
   if (o.nw.length) two += '<div><h2>איפה הם היום</h2>' + tbl([['סטטוס'],['לידים']], Object.keys(o.st).sort(function(a, b){ return o.st[b] - o.st[a]; }).map(function(k){ return [pill(k), o.st[k]]; })) + '</div>';
   var tm = Object.keys(o.m.team); if (tm.length) two += '<div><h2>פעילות הצוות</h2>' + tbl([['מי'],['שיחות'],['אין מענה'],['פגישות'],['לקוחות']], tm.map(function(k){ var t = o.m.team[k]; return [esc(k), dash(t.sum), dash(t.noans), dash(t.meet), dash(t.won)]; })) + '</div>';
